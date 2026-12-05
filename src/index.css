@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Oswald", sans-serif;
+  --font-sans: "Raleway", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #070707;
+    color: #E8C56E;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #070707;
+    color: #E8C56E;
+    overflow-x: hidden;
+  }
+
+  /* Custom obsidian & gold scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #070707;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.28);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.55);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Luxury brushed-gold text gradient */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FCE7A2 0%, #D4AF37 48%, #B5892A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Gold animated button specular sheen (compositor transform only) */
+.btn-gold-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E8C56E 0%, #D4AF37 55%, #B88B28 100%);
+  color: #070707;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 250, 230, 0.42) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-gold-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-gold-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-gold-primary:active {
+  transform: translateY(0);
+}
+
+.btn-gold-outline {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #F3D37A;
+  background-color: rgba(212, 175, 55, 0.04);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold-outline:hover {
+  background-color: rgba(212, 175, 55, 0.14);
+  border-color: rgba(243, 211, 122, 0.85);
+  transform: translateY(-1px);
+}
+
+.btn-gold-outline:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn-gold-primary::after {
+    display: none;
+  }
+  .btn-gold-primary,
+  .btn-gold-outline {
+    transition: none;
+  }
+}

@@ -1,0 +1,470 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Calendar, CheckCircle2, Clock, MessageCircle, Scissors, User, Phone } from 'lucide-react';
+import type { DayAvailability, LangCode, ServiceId } from '../lib/bookingStore';
+import { STUDIO_INFO, type TranslationBundle } from '../i18n/translations';
+
+export interface ConfirmedBookingView {
+  id: string;
+  referenceCode: string;
+  serviceId: ServiceId;
+  serviceName: string;
+  price: number;
+  date: string;
+  time: string;
+  clientName: string;
+}
+
+interface BookingSectionProps {
+  lang: LangCode;
+  t: TranslationBundle;
+  selectedService: ServiceId;
+  onSelectService: (serviceId: ServiceId) => void;
+  refreshTrigger: number;
+}
+
+function getChicagoDateOffset(daysOffset: number): string {
+  const now = new Date();
+  const chicagoDateStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  const d = new Date(`${chicagoDateStr}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + daysOffset);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatDayShort(dateStr: string, lang: LangCode, t: TranslationBundle, idx: number): {
+  top: string;
+  num: string;
+  month: string;
+} {
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const weekday =
+    idx === 0
+      ? t.booking.todayTag
+      : idx === 1
+        ? t.booking.tomorrowTag
+        : new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(d);
+  const num = new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(d);
+  const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(d);
+  return { top: weekday, num, month };
+}
+
+export const BookingSection: React.FC<BookingSectionProps> = ({
+  lang,
+  t,
+  selectedService,
+  onSelectService,
+  refreshTrigger,
+}) => {
+  const upcomingDates = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => getChicagoDateOffset(i)),
+    [],
+  );
+
+  const [selectedDate, setSelectedDate] = useState<string>(upcomingDates[0]);
+  const [availability, setAvailability] = useState<DayAvailability | null>(null);
+  const [loadingSlots, setLoadingSlots] = useState<boolean>(true);
+  const [slotsError, setSlotsError] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string>('');
+  const [clientName, setClientName] = useState<string>('');
+  const [clientPhone, setClientPhone] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<ConfirmedBookingView | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingSlots(true);
+    setSlotsError(null);
+
+    fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Failed to load slots');
+        return (await res.json()) as DayAvailability;
+      })
+      .then((data) => {
+        if (!active) return;
+        setAvailability(data);
+        const firstOpen = data.slots.find((s) => s.available)?.time || '';
+        setSelectedTime((prev) => {
+          const stillOpen = data.slots.some((s) => s.time === prev && s.available);
+          return stillOpen ? prev : firstOpen;
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setSlotsError(t.booking.noSlots);
+      })
+      .finally(() => {
+        if (active) setLoadingSlots(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedDate, refreshTrigger, t.booking.noSlots]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (!selectedTime || clientName.trim().length < 2 || clientPhone.trim().length < 6) {
+      setFormError(t.booking.validationError);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceId: selectedService,
+          date: selectedDate,
+          time: selectedTime,
+          clientName: clientName.trim(),
+          clientPhone: clientPhone.trim(),
+          language: lang,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFormError(data.error || t.booking.validationError);
+        // Refresh availability if slot was taken
+        const refreshRes = await fetch(`/api/availability?date=${encodeURIComponent(selectedDate)}`);
+        if (refreshRes.ok) {
+          setAvailability(await refreshRes.json());
+        }
+        return;
+      }
+      setConfirmed(data.booking);
+    } catch {
+      setFormError(t.booking.validationError);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setConfirmed(null);
+    setClientName('');
+    setClientPhone('');
+    setFormError(null);
+  };
+
+  const whatsappBookingHref = useMemo(() => {
+    if (!confirmed) return STUDIO_INFO.whatsappUrl;
+    const text = `J.BAATYR Booking (${confirmed.referenceCode}): ${confirmed.serviceName} ($${confirmed.price}) — ${confirmed.date} at ${confirmed.time}. Client: ${confirmed.clientName}`;
+    return `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(text)}`;
+  }, [confirmed]);
+
+  return (
+    <section
+      id="booking"
+      className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#090909]"
+    >
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mb-12">
+          <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+            {t.booking.kicker}
+          </p>
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight text-balance">
+            {t.booking.title}
+          </h2>
+          <p className="mt-3 text-base text-[#E8C56E]/80 leading-relaxed">
+            {t.booking.subtitle}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#D4AF37]/25 bg-[#0E0E0E] p-6 sm:p-8 lg:p-10">
+          {confirmed ? (
+            <div className="py-6 text-center max-w-xl mx-auto space-y-6">
+              <div className="w-14 h-14 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center mx-auto text-[#FCE7A2]">
+                <CheckCircle2 className="w-7 h-7" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-display text-3xl font-semibold text-[#FCE7A2]">
+                  {t.booking.successTitle}
+                </h3>
+                <p className="text-sm sm:text-base text-[#E8C56E]/80">
+                  {t.booking.successSubtitle}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#D4AF37]/25 bg-[#070707] p-5 text-left space-y-3">
+                <div className="flex items-center justify-between text-xs text-[#B69347] border-b border-[#D4AF37]/15 pb-3">
+                  <span>{t.booking.refLabel}</span>
+                  <span className="font-mono text-sm font-semibold text-[#FCE7A2] tabular-nums">
+                    {confirmed.referenceCode}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#E8C56E]/75">{confirmed.serviceName}</span>
+                  <span className="font-mono font-semibold text-[#FCE7A2] tabular-nums">
+                    ${confirmed.price}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#E8C56E]/75">{t.master.kicker}: J.Baatyr</span>
+                  <span className="font-mono text-[#FCE7A2] tabular-nums">
+                    {confirmed.date} · {confirmed.time}
+                  </span>
+                </div>
+                <div className="text-xs text-[#B69347] pt-1">
+                  {STUDIO_INFO.address}
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <a
+                  href={whatsappBookingHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  {t.booking.sendWhatsApp}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-md text-sm font-semibold btn-gold-outline whitespace-nowrap cursor-pointer"
+                >
+                  {t.booking.bookAnother}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+              {/* Step 1: Service */}
+              <div>
+                <h3 className="text-sm font-semibold text-[#FCE7A2] mb-3 flex items-center gap-2">
+                  <Scissors className="w-4 h-4 text-[#D4AF37]" />
+                  {t.booking.stepService}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(['kids', 'adults'] as ServiceId[]).map((svcId) => {
+                    const svc = t.services.items[svcId];
+                    const active = selectedService === svcId;
+                    return (
+                      <button
+                        key={svcId}
+                        type="button"
+                        onClick={() => onSelectService(svcId)}
+                        className={`text-left p-4 sm:p-5 rounded-lg border transition-colors duration-150 cursor-pointer flex items-center justify-between gap-4 ${
+                          active
+                            ? 'border-[#D4AF37] bg-[#D4AF37]/12'
+                            : 'border-[#D4AF37]/20 bg-[#080808] hover:border-[#D4AF37]/45'
+                        }`}
+                      >
+                        <div>
+                          <div className="text-base font-semibold text-[#FCE7A2]">
+                            {svc.name}
+                          </div>
+                          <div className="text-xs text-[#B69347] mt-1 font-mono tabular-nums">
+                            {svc.duration} {t.services.durationUnit} · Master J.Baatyr
+                          </div>
+                        </div>
+                        <div className="font-display text-3xl font-bold text-[#FCE7A2] font-mono tabular-nums shrink-0">
+                          {svc.price}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Step 2: Date */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <h3 className="text-sm font-semibold text-[#FCE7A2] flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-[#D4AF37]" />
+                    {t.booking.stepDate}
+                  </h3>
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    min={upcomingDates[0]}
+                    onChange={(e) => {
+                      if (e.target.value) setSelectedDate(e.target.value);
+                    }}
+                    aria-label={t.booking.stepDate}
+                    className="px-3 py-1.5 rounded-md bg-[#080808] border border-[#D4AF37]/30 text-xs font-mono text-[#FCE7A2] focus:outline-none focus:border-[#D4AF37] [color-scheme:dark]"
+                  />
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-7 gap-2.5">
+                  {upcomingDates.map((dateStr, idx) => {
+                    const fmt = formatDayShort(dateStr, lang, t, idx);
+                    const active = selectedDate === dateStr;
+                    return (
+                      <button
+                        key={dateStr}
+                        type="button"
+                        onClick={() => setSelectedDate(dateStr)}
+                        className={`px-2 py-3 rounded-lg border text-center transition-colors duration-150 cursor-pointer ${
+                          active
+                            ? 'border-[#D4AF37] bg-[#D4AF37] text-[#070707]'
+                            : 'border-[#D4AF37]/20 bg-[#080808] text-[#E8C56E] hover:border-[#D4AF37]/50'
+                        }`}
+                      >
+                        <div
+                          className={`text-[11px] font-medium truncate ${
+                            active ? 'text-[#070707]/80' : 'text-[#B69347]'
+                          }`}
+                        >
+                          {fmt.top}
+                        </div>
+                        <div className="text-lg font-mono font-semibold tabular-nums mt-0.5">
+                          {fmt.num}
+                        </div>
+                        <div
+                          className={`text-[11px] ${
+                            active ? 'text-[#070707]/80' : 'text-[#B69347]'
+                          }`}
+                        >
+                          {fmt.month}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Step 3: Time Slots */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="text-sm font-semibold text-[#FCE7A2] flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#D4AF37]" />
+                    {t.booking.stepTime}
+                  </h3>
+                  {availability && (
+                    <span className="text-xs font-mono text-[#B69347] tabular-nums">
+                      {availability.isSunday ? t.booking.sundayNote : t.booking.weekdayNote}
+                    </span>
+                  )}
+                </div>
+
+                {loadingSlots ? (
+                  <div className="py-6 text-sm text-[#B69347] font-mono">
+                    {t.booking.loadingSlots}
+                  </div>
+                ) : slotsError || !availability ? (
+                  <div className="py-4 text-sm text-amber-300">
+                    {slotsError || t.booking.noSlots}
+                  </div>
+                ) : availability.slots.every((s) => !s.available) ? (
+                  <div className="py-4 px-4 rounded-lg border border-[#D4AF37]/20 bg-[#080808] text-sm text-[#E8C56E]/80">
+                    {t.booking.noSlots}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                    {availability.slots.map((slot) => {
+                      const active = selectedTime === slot.time && slot.available;
+                      return (
+                        <button
+                          key={slot.time}
+                          type="button"
+                          disabled={!slot.available}
+                          onClick={() => setSelectedTime(slot.time)}
+                          className={`py-2.5 px-3 rounded-md border font-mono text-sm font-medium tabular-nums transition-colors duration-150 ${
+                            !slot.available
+                              ? 'border-[#D4AF37]/10 bg-[#070707] text-[#E8C56E]/25 line-through cursor-not-allowed'
+                              : active
+                                ? 'border-[#D4AF37] bg-[#D4AF37] text-[#070707] font-semibold cursor-pointer'
+                                : 'border-[#D4AF37]/25 bg-[#080808] text-[#FCE7A2] hover:border-[#D4AF37]/65 cursor-pointer'
+                          }`}
+                          title={!slot.available ? t.booking.slotTaken : slot.time}
+                        >
+                          {slot.time}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Step 4: Details */}
+              <div>
+                <h3 className="text-sm font-semibold text-[#FCE7A2] mb-3">
+                  {t.booking.stepDetails}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="booking-name"
+                      className="block text-xs text-[#B69347] mb-1.5"
+                    >
+                      {t.booking.nameLabel}
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-[#B69347] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="booking-name"
+                        type="text"
+                        required
+                        value={clientName}
+                        onChange={(e) => setClientName(e.target.value)}
+                        placeholder={t.booking.namePlaceholder}
+                        className="w-full pl-10 pr-4 py-3 rounded-md bg-[#080808] border border-[#D4AF37]/25 text-sm text-[#FCE7A2] placeholder:text-[#B69347]/45 focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="booking-phone"
+                      className="block text-xs text-[#B69347] mb-1.5"
+                    >
+                      {t.booking.phoneLabel}
+                    </label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-[#B69347] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="booking-phone"
+                        type="tel"
+                        required
+                        value={clientPhone}
+                        onChange={(e) => setClientPhone(e.target.value)}
+                        placeholder={t.booking.phonePlaceholder}
+                        className="w-full pl-10 pr-4 py-3 rounded-md bg-[#080808] border border-[#D4AF37]/25 text-sm font-mono text-[#FCE7A2] placeholder:text-[#B69347]/45 focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-md border border-amber-400/40 bg-amber-950/30 text-sm text-amber-200"
+                >
+                  {formError}
+                </div>
+              )}
+
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#D4AF37]/15">
+                <div className="text-sm text-[#E8C56E]/80 font-mono tabular-nums">
+                  {t.services.items[selectedService].name} ·{' '}
+                  <span className="text-[#FCE7A2] font-semibold">
+                    {t.services.items[selectedService].price}
+                  </span>
+                  {selectedTime ? ` · ${selectedDate} ${selectedTime}` : ''}
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting || !selectedTime}
+                  className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                >
+                  {submitting ? t.booking.submittingBtn : t.booking.confirmBtn}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
