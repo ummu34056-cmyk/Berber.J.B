@@ -167,6 +167,8 @@ export interface TranslationBundle {
     openWhatsappBtn: string;
     quickPrompts: string[];
     errorFallback: string;
+    quotaExceeded: string;
+    retryBtn: string;
   };
   footer: {
     rights: string;
@@ -451,6 +453,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       ],
       errorFallback:
         'Азыр AI жардамчы менен байланышууда ката кетти. Тез байланыш үчүн WhatsApp аркылуу жазыңыз.',
+      quotaExceeded:
+        'AI ачкычынын акысыз күнүмдүк лимити (күнүнө 20 сурам) аяктады. Онлайн жазылуу формасын же WhatsAppты (+1 312 909-3646) колдонуңуз.',
+      retryBtn: 'Кайра аракет кылуу',
     },
     footer: {
       rights: 'Бардык укуктар корголгон.',
@@ -721,6 +726,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       ],
       errorFallback:
         'Не удалось связаться с AI-консьержем. Напишите нам напрямую в WhatsApp.',
+      quotaExceeded:
+        'Дневной лимит бесплатного API-ключа Gemini (20 запросов в день) исчерпан. Пожалуйста, используйте форму записи на сайте или напишите в WhatsApp (+1 312 909-3646).',
+      retryBtn: 'Повторить попытку',
     },
     footer: {
       rights: 'Все права защищены.',
@@ -991,6 +999,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       ],
       errorFallback:
         'Unable to reach the AI Concierge right now. Please message us directly on WhatsApp.',
+      quotaExceeded:
+        'The free-tier Gemini API daily limit (20 requests/day) has been reached. Please use the online booking form or message us on WhatsApp (+1 312 909-3646).',
+      retryBtn: 'Try again',
     },
     footer: {
       rights: 'All rights reserved.',

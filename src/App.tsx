@@ -809,79 +809,83 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <a
-                  href={STUDIO_INFO.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
-                >
-                  <Instagram className="w-6 h-6 text-[#DFB456]" />
-                  <div>
-                    <div className="text-base font-semibold text-[#F6F1E7]">
-                      {t.contact.instagramBtn}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <a
+                    href={STUDIO_INFO.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  >
+                    <Instagram className="w-6 h-6 text-[#DFB456]" />
+                    <div>
+                      <div className="text-base font-semibold text-[#F6F1E7]">
+                        {t.contact.instagramBtn}
+                      </div>
+                      <div className="text-xs font-mono text-[#A59A8A] mt-1">
+                        {t.contact.instagramHandle}
+                      </div>
                     </div>
-                    <div className="text-xs font-mono text-[#A59A8A] mt-1">
-                      {t.contact.instagramHandle}
-                    </div>
-                  </div>
-                </a>
+                  </a>
 
-                <a
-                  href={whatsappDirectHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#DFB456]/45 bg-[#1B160B] hover:border-[#FBF0CC] hover:bg-[#241D0F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
-                >
-                  <MessageCircle className="w-6 h-6 text-[#DFB456]" />
-                  <div>
-                    <div className="text-base font-semibold text-[#F6F1E7]">
-                      {t.contact.whatsappBtn}
+                  <a
+                    href={whatsappDirectHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-[#DFB456]/45 bg-[#1B160B] hover:border-[#FBF0CC] hover:bg-[#241D0F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  >
+                    <MessageCircle className="w-6 h-6 text-[#DFB456]" />
+                    <div>
+                      <div className="text-base font-semibold text-[#F6F1E7]">
+                        {t.contact.whatsappBtn}
+                      </div>
+                      <div className="text-xs text-[#DFB456] mt-1 font-mono tabular-nums">
+                        {t.contact.whatsappSub}
+                      </div>
                     </div>
-                    <div className="text-xs text-[#DFB456] mt-1">
-                      {t.contact.whatsappSub}
-                    </div>
-                  </div>
-                </a>
+                  </a>
 
-                <a
-                  href={STUDIO_INFO.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
-                >
-                  <MapPin className="w-6 h-6 text-[#DFB456]" />
-                  <div>
-                    <div className="text-base font-semibold text-[#F6F1E7]">
-                      {t.contact.mapsBtn}
+                  <a
+                    href={STUDIO_INFO.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  >
+                    <MapPin className="w-6 h-6 text-[#DFB456]" />
+                    <div>
+                      <div className="text-base font-semibold text-[#F6F1E7]">
+                        {t.contact.mapsBtn}
+                      </div>
+                      <div className="text-xs text-[#A59A8A] mt-1">
+                        {t.contact.mapsSub}
+                      </div>
                     </div>
-                    <div className="text-xs text-[#A59A8A] mt-1">
-                      {t.contact.mapsSub}
-                    </div>
-                  </div>
-                </a>
+                  </a>
 
-                <a
-                  href={STUDIO_INFO.phoneHref}
-                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
-                >
-                  <Phone className="w-6 h-6 text-[#DFB456]" />
-                  <div>
-                    <div className="text-base font-semibold text-[#F6F1E7]">
-                      {t.contact.callBtn}
+                  <a
+                    href={STUDIO_INFO.phoneHref}
+                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  >
+                    <Phone className="w-6 h-6 text-[#DFB456]" />
+                    <div>
+                      <div className="text-base font-semibold text-[#F6F1E7]">
+                        {t.contact.callBtn}
+                      </div>
+                      <div className="text-xs font-mono tabular-nums text-[#A59A8A] mt-1">
+                        {t.contact.callSub}
+                      </div>
                     </div>
-                    <div className="text-xs font-mono tabular-nums text-[#A59A8A] mt-1">
-                      {t.contact.callSub}
-                    </div>
-                  </div>
-                </a>
+                  </a>
+                </div>
+
+                <div className="lg:col-span-6">
+                  <GoogleMapEmbed
+                    lang={lang}
+                    titleLabel={t.contact.mapTitle}
+                    openMapsLabel={t.contact.mapOpenBtn}
+                  />
+                </div>
               </div>
-
-              <GoogleMapEmbed
-                lang={lang}
-                titleLabel={t.contact.mapTitle}
-                openMapsLabel={t.contact.mapOpenBtn}
-              />
             </div>
           </section>
         </main>

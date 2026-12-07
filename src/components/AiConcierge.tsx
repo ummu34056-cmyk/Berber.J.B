@@ -10,6 +10,7 @@ interface ChatMessage {
   text: string;
   createdBooking?: ConfirmedBookingView | null;
   isError?: boolean;
+  retryText?: string;
 }
 
 interface AiConciergeProps {
@@ -79,13 +80,23 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
       text: trimmed,
     };
 
-    const historyPayload = messages
-      .filter((m) => m.id !== 'welcome' && !m.isError)
-      .map((m) => ({ role: m.role, text: m.text }));
+    const historyPayload: { role: 'user' | 'model'; text: string }[] = [];
+    for (let i = 0; i < messages.length; i += 1) {
+      const m = messages[i];
+      if (m.id === 'welcome' || m.isError) continue;
+      if (m.role === 'user') {
+        const next = messages[i + 1];
+        if (!next || next.isError || next.role !== 'model') continue;
+      }
+      historyPayload.push({ role: m.role, text: m.text });
+    }
 
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 35000);
 
     try {
       const res = await fetch('/api/chat', {
@@ -96,17 +107,29 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
           history: historyPayload,
           uiLanguage: lang,
         }),
+        signal: controller.signal,
       });
-      const data = await res.json();
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json()
+        : { error: t.chat.errorFallback };
 
       if (!res.ok) {
+        const errorText =
+          res.status === 429 || data.code === 'QUOTA_EXCEEDED'
+            ? t.chat.quotaExceeded
+            : res.status >= 500
+              ? t.chat.errorFallback
+              : data.error || t.chat.errorFallback;
         setMessages((prev) => [
           ...prev,
           {
             id: `e-${Date.now()}`,
             role: 'model',
-            text: data.error || t.chat.errorFallback,
+            text: errorText,
             isError: true,
+            retryText: trimmed,
           },
         ]);
         return;
@@ -121,7 +144,7 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
         {
           id: `m-${Date.now()}`,
           role: 'model',
-          text: data.reply,
+          text: data.reply || t.chat.errorFallback,
           createdBooking: data.createdBooking || null,
         },
       ]);
@@ -133,9 +156,11 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
           role: 'model',
           text: t.chat.errorFallback,
           isError: true,
+          retryText: trimmed,
         },
       ]);
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -209,6 +234,18 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
                   }`}
                 >
                   {renderFormattedText(msg.text)}
+                  {msg.isError && msg.retryText && (
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => sendMessage(msg.retryText!)}
+                        className="px-2.5 py-1 rounded border border-amber-300/40 bg-amber-900/40 hover:bg-amber-800/50 text-xs font-medium text-amber-100 cursor-pointer disabled:opacity-50"
+                      >
+                        {t.chat.retryBtn}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {msg.createdBooking && (
