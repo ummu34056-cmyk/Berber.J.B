@@ -20,6 +20,7 @@ interface BookingSectionProps {
   selectedService: ServiceId;
   onSelectService: (serviceId: ServiceId) => void;
   refreshTrigger: number;
+  preselectedSlot?: { date: string; time: string; nonce: number } | null;
 }
 
 function getChicagoDateOffset(daysOffset: number): string {
@@ -59,6 +60,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   selectedService,
   onSelectService,
   refreshTrigger,
+  preselectedSlot,
 }) => {
   const upcomingDates = useMemo(
     () => Array.from({ length: 7 }, (_, i) => getChicagoDateOffset(i)),
@@ -75,6 +77,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBookingView | null>(null);
+
+  useEffect(() => {
+    if (preselectedSlot) {
+      setConfirmed(null);
+      setSelectedDate(preselectedSlot.date);
+      setSelectedTime(preselectedSlot.time);
+    }
+  }, [preselectedSlot]);
 
   useEffect(() => {
     let active = true;
@@ -158,7 +168,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const whatsappBookingHref = useMemo(() => {
     if (!confirmed) return STUDIO_INFO.whatsappUrl;
-    const text = `J.BAATYR Booking (${confirmed.referenceCode}): ${confirmed.serviceName} ($${confirmed.price}) — ${confirmed.date} at ${confirmed.time}. Client: ${confirmed.clientName}`;
+    const text = `КАЙЧЫ Booking (${confirmed.referenceCode}): ${confirmed.serviceName} ($${confirmed.price}) — ${confirmed.date} at ${confirmed.time}. Client: ${confirmed.clientName}`;
     return `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(text)}`;
   }, [confirmed]);
 
@@ -209,7 +219,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#E8C56E]/75">{t.master.kicker}: J.Baatyr</span>
+                  <span className="text-[#E8C56E]/75">{t.master.kicker}: {t.master.name}</span>
                   <span className="font-mono text-[#FCE7A2] tabular-nums">
                     {confirmed.date} · {confirmed.time}
                   </span>
@@ -266,7 +276,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             {svc.name}
                           </div>
                           <div className="text-xs text-[#B69347] mt-1 font-mono tabular-nums">
-                            {svc.duration} {t.services.durationUnit} · Master J.Baatyr
+                            {svc.duration} {t.services.durationUnit} · {t.master.kicker} {t.master.name}
                           </div>
                         </div>
                         <div className="font-display text-3xl font-bold text-[#FCE7A2] font-mono tabular-nums shrink-0">

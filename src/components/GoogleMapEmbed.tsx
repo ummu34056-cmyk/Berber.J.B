@@ -58,7 +58,7 @@ export const GoogleMapEmbed: React.FC<GoogleMapEmbedProps> = ({
 
       <div className="w-full h-[360px] sm:h-[420px] min-h-[240px] bg-[#080808]">
         <iframe
-          title="J.BAATYR Barbershop Chicago Map"
+          title="КАЙЧЫ Barbershop Chicago Map"
           src={embedSrc}
           width="100%"
           height="100%"

@@ -8,9 +8,10 @@ import {
   MessageCircle,
   Phone,
   Quote,
+  Star,
   X,
 } from 'lucide-react';
-import type { LangCode, ServiceId } from './lib/bookingStore';
+import type { DayAvailability, LangCode, ServiceId } from './lib/bookingStore';
 import { STUDIO_INFO, TRANSLATIONS } from './i18n/translations';
 import { HeaderNav } from './components/HeaderNav';
 import { BookingSection } from './components/BookingSection';
@@ -31,10 +32,51 @@ const GALLERY_IMAGES: Record<string, string> = {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+function getChicagoDateOffset(daysOffset: number): string {
+  const chicagoDateStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const d = new Date(`${chicagoDateStr}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + daysOffset);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatShortHeroDate(dateStr: string, lang: LangCode): string {
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const dayMonth = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(d);
+  const weekday = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(d);
+  return `${dayMonth} · ${weekday}`;
+}
+
 export default function App() {
   const [lang, setLang] = useState<LangCode>('ky');
   const [selectedService, setSelectedService] = useState<ServiceId>('adults');
   const [bookingRefresh, setBookingRefresh] = useState<number>(0);
+  const [preselectedSlot, setPreselectedSlot] = useState<{
+    date: string;
+    time: string;
+    nonce: number;
+  } | null>(null);
+  const [heroSlotsState, setHeroSlotsState] = useState<{
+    date: string;
+    isTomorrow: boolean;
+    times: string[];
+  }>({
+    date: getChicagoDateOffset(0),
+    isTomorrow: false,
+    times: [],
+  });
   const [lightboxItem, setLightboxItem] = useState<{
     src: string;
     title: string;
@@ -55,6 +97,50 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
   }, []);
 
+  // Load live open slots for Hero quick-booking card (today, or tomorrow if today has <4 open left)
+  useEffect(() => {
+    let active = true;
+    const todayStr = getChicagoDateOffset(0);
+    const tomorrowStr = getChicagoDateOffset(1);
+
+    fetch(`/api/availability?date=${encodeURIComponent(todayStr)}`)
+      .then((r) => r.json() as Promise<DayAvailability>)
+      .then(async (todayAvail) => {
+        if (!active) return;
+        const todayOpen = todayAvail.slots
+          .filter((s) => s.available)
+          .map((s) => s.time);
+        if (todayOpen.length >= 4) {
+          setHeroSlotsState({
+            date: todayStr,
+            isTomorrow: false,
+            times: todayOpen.slice(0, 8),
+          });
+          return;
+        }
+        const tomRes = await fetch(
+          `/api/availability?date=${encodeURIComponent(tomorrowStr)}`,
+        );
+        const tomAvail = (await tomRes.json()) as DayAvailability;
+        if (!active) return;
+        const tomOpen = tomAvail.slots
+          .filter((s) => s.available)
+          .map((s) => s.time);
+        setHeroSlotsState({
+          date: tomorrowStr,
+          isTomorrow: true,
+          times: tomOpen.slice(0, 8),
+        });
+      })
+      .catch(() => {
+        // Leave fallback empty if offline
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [bookingRefresh]);
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     el?.scrollIntoView({ behavior: 'smooth' });
@@ -65,17 +151,28 @@ export default function App() {
     scrollToSection('booking');
   };
 
+  const handleHeroQuickSlot = (time: string) => {
+    setPreselectedSlot({
+      date: heroSlotsState.date,
+      time,
+      nonce: Date.now(),
+    });
+    scrollToSection('booking');
+  };
+
   const whatsappDirectHref = `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(
     lang === 'ky'
-      ? 'Саламатсызбы! J.BAATYR барбершопуна жазылгым келет.'
+      ? 'Саламатсызбы! КАЙЧЫ барбершопуна жазылгым келет.'
       : lang === 'ru'
-        ? 'Здравствуйте! Хочу записаться в барбершоп J.BAATYR.'
-        : 'Hello! I would like to book an appointment at J.BAATYR Barbershop.',
+        ? 'Здравствуйте! Хочу записаться в барбершоп КАЙЧЫ.'
+        : 'Hello! I would like to book an appointment at КАЙЧЫ Barbershop.',
   )}`;
+
+  const heroDateFormatted = formatShortHeroDate(heroSlotsState.date, lang);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen bg-[#070707] text-[#E8C56E]">
+      <div id="top" className="min-h-screen bg-[#0B0907] text-[#F6F1E7]">
         {mapsQuotaExceeded && (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
             <span>
@@ -92,6 +189,7 @@ export default function App() {
             </span>
           </div>
         )}
+
         <HeaderNav
           lang={lang}
           onChangeLang={setLang}
@@ -99,82 +197,189 @@ export default function App() {
           onBookClick={() => scrollToSection('booking')}
         />
 
+        {/* GOLD ANNOUNCEMENT STRIP */}
+        <button
+          type="button"
+          onClick={() => scrollToSection('booking')}
+          className="w-full bg-[#DFB456] hover:bg-[#E7C06A] text-[#0B0907] py-2 px-4 text-center text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer block"
+        >
+          {t.promoBanner}
+        </button>
+
         <main>
-          {/* 1. HERO SECTION */}
-          <section className="relative min-h-[88vh] flex items-center overflow-hidden border-b border-[#D4AF37]/20">
+          {/* 1. HERO SECTION (2-Column Split + Live Slot Card) */}
+          <section className="relative overflow-hidden border-b border-white/10">
             <div className="absolute inset-0 z-0">
               <ResilientImage
                 src={HERO_IMAGE}
-                alt="J.BAATYR Luxury Barbershop Chicago Interior"
+                alt="КАЙЧЫ Luxury Barbershop Chicago Interior"
                 className="w-full h-full object-cover object-center"
-                fallbackTitle="J.BAATYR CHICAGO"
+                fallbackTitle="КАЙЧЫ CHICAGO"
               />
-              {/* Measured contrast scrim for 4.5:1+ gold legibility */}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-[#070707] via-[#070707]/85 to-[#070707]/50"
+                className="absolute inset-0 bg-gradient-to-r from-[#0B0907]/95 via-[#0B0907]/82 to-[#0B0907]/68"
                 aria-hidden="true"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#070707] via-transparent to-[#070707]/60"
+                className="absolute inset-0 bg-gradient-to-t from-[#0B0907] via-transparent to-[#0B0907]/55"
                 aria-hidden="true"
               />
             </div>
 
-            <div className="relative z-10 max-w-[1280px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-                className="max-w-3xl"
-              >
-                <p className="text-xs sm:text-sm font-mono tracking-[0.2em] uppercase text-[#D4AF37] mb-5">
-                  {t.hero.locationLine}
-                </p>
+            <div className="relative z-10 max-w-[1320px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                {/* Left Column */}
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                  className="lg:col-span-7"
+                >
+                  <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#DFB456] mb-3">
+                    {t.hero.locationLine}
+                  </p>
 
-                <h1 className="font-display font-semibold text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.08] tracking-[0.02em] text-gold-gradient text-balance">
-                  {t.hero.headline}
-                </h1>
+                  <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-[0.02em] text-gold-gradient text-balance">
+                    {t.hero.headline}
+                  </h1>
 
-                <p className="mt-5 font-sans italic font-medium text-xl sm:text-2xl text-[#FCE7A2] tracking-wide">
-                  {t.hero.slogan}
-                </p>
+                  <p className="mt-3 font-sans italic font-medium text-lg sm:text-2xl text-[#FBF0CC]">
+                    {t.hero.slogan}
+                  </p>
 
-                <p className="mt-4 text-base sm:text-lg text-[#E8C56E]/85 max-w-2xl leading-relaxed">
-                  {t.hero.subtitle}
-                </p>
+                  <p className="mt-4 text-base sm:text-lg text-[#EAE2D6]/90 max-w-xl leading-relaxed">
+                    {t.hero.subtitle}
+                  </p>
 
-                <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('booking')}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-md text-sm sm:text-base font-semibold btn-gold-primary whitespace-nowrap cursor-pointer min-h-[48px]"
-                  >
-                    <span>{t.hero.primaryCta}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('booking')}
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-sm sm:text-base font-semibold btn-gold-primary whitespace-nowrap cursor-pointer min-h-[48px]"
+                    >
+                      <span>{t.hero.primaryCta}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('contact')}
-                    className="inline-flex items-center justify-center px-7 py-3.5 rounded-md text-sm sm:text-base font-semibold btn-gold-outline whitespace-nowrap cursor-pointer min-h-[48px]"
-                  >
-                    {t.hero.secondaryCta}
-                  </button>
-                </div>
+                    <a
+                      href={whatsappDirectHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-sm sm:text-base font-semibold btn-gold-outline whitespace-nowrap min-h-[48px]"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#DFB456]" />
+                      <span>{t.hero.whatsappCta}</span>
+                    </a>
+                  </div>
 
-                <div className="mt-10 pt-6 border-t border-[#D4AF37]/20 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#B69347]">
-                  <span className="font-semibold text-[#E8C56E]">{t.hero.hoursLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-[#FCE7A2]/90">
-                    {t.hero.hoursShort}
-                  </span>
-                </div>
-              </motion.div>
+                  {/* 3-Column KPI Strip */}
+                  <div className="mt-10 pt-7 border-t border-white/12 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg">
+                    {t.heroStats.map((stat) => (
+                      <div key={stat.label}>
+                        <div className="font-display text-3xl sm:text-4xl font-bold text-[#F6F1E7] tabular-nums flex items-center gap-1.5 leading-none">
+                          <span>{stat.value}</span>
+                          {stat.hasStar && (
+                            <Star
+                              className="w-6 h-6 fill-[#DFB456] text-[#DFB456] shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <div className="mt-2 text-xs text-[#A59A8A] leading-snug">
+                          {stat.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+
+                {/* Right Column: Live Quick-Book Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  className="lg:col-span-5"
+                >
+                  <div className="rounded-2xl border border-[#D4A94A]/25 bg-[#16130F]/90 backdrop-blur-md p-6 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.7)]">
+                    <div className="flex items-center justify-between gap-3 text-xs font-mono">
+                      <span className="inline-flex items-center gap-1.5 tracking-[0.14em] uppercase text-[#DFB456] font-medium">
+                        <Clock className="w-3.5 h-3.5" />
+                        {heroSlotsState.isTomorrow
+                          ? t.heroCard.statusOpenTomorrow
+                          : t.heroCard.statusOpenToday}
+                      </span>
+                      <span className="text-[#A59A8A] tabular-nums">
+                        {heroDateFormatted}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-3 font-display text-2xl sm:text-[1.75rem] font-bold tracking-wide text-[#F6F1E7] uppercase">
+                      {heroSlotsState.isTomorrow
+                        ? t.heroCard.titleTomorrow
+                        : t.heroCard.titleToday}
+                    </h2>
+                    <p className="mt-1 text-xs sm:text-sm text-[#A59A8A]">
+                      {t.heroCard.subtitle}
+                    </p>
+
+                    <div className="mt-5 grid grid-cols-4 gap-2.5">
+                      {heroSlotsState.times.length > 0 ? (
+                        heroSlotsState.times.map((time) => (
+                          <button
+                            key={time}
+                            type="button"
+                            onClick={() => handleHeroQuickSlot(time)}
+                            className="py-2.5 px-2 rounded-lg border border-white/15 bg-[#1D1914] hover:border-[#DFB456] hover:bg-[#DFB456] hover:text-[#0B0907] text-[#F6F1E7] font-mono text-sm font-medium tabular-nums transition-colors duration-150 cursor-pointer text-center min-h-[42px]"
+                          >
+                            {time}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="col-span-4 py-6 text-center text-xs font-mono text-[#A59A8A]">
+                          {t.heroCard.noSlots}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#A59A8A]">
+                      <span className="font-mono tabular-nums text-[#D8D0C5]">
+                        {t.heroCard.hoursFooter}
+                      </span>
+                      <span>{t.heroCard.addressFooter}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </div>
           </section>
 
+          {/* FULL-WIDTH TYPOGRAPHIC SERVICE MARQUEE RIBBON */}
+          <div
+            className="bg-[#0B0907] border-b border-white/10 py-5 overflow-hidden select-none"
+            aria-hidden="true"
+          >
+            <div className="animate-marquee-track items-center">
+              {[0, 1].map((dup) => (
+                <div key={dup} className="flex items-center gap-8 pr-8">
+                  {t.marqueeItems.map((word, idx) => (
+                    <React.Fragment key={`${dup}-${word}`}>
+                      <span
+                        className={`font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-wider uppercase whitespace-nowrap ${
+                          idx % 2 === 0 ? 'text-[#F6F1E7]' : 'text-gold-stroke'
+                        }`}
+                      >
+                        {word}
+                      </span>
+                      <span className="text-[#DFB456] text-xl leading-none">✦</span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* 2. ABOUT US SECTION */}
-          <section id="about" className="py-20 sm:py-24 bg-[#070707]">
+          <section id="about" className="py-20 sm:py-24 bg-[#0B0907]">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -184,15 +389,15 @@ export default function App() {
                 className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end mb-14"
               >
                 <div className="lg:col-span-6">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                     {t.about.kicker}
                   </p>
-                  <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight text-balance">
+                  <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
                     {t.about.title}
                   </h2>
                 </div>
                 <div className="lg:col-span-6">
-                  <p className="text-base text-[#E8C56E]/80 leading-relaxed max-w-xl">
+                  <p className="text-base text-[#C8BFB2] leading-relaxed max-w-xl">
                     {t.about.description}
                   </p>
                 </div>
@@ -210,17 +415,17 @@ export default function App() {
                       delay: idx * 0.06,
                       ease: EASE_OUT_EXPO,
                     }}
-                    className="rounded-xl border border-[#D4AF37]/20 bg-[#0D0D0D] p-6 flex flex-col justify-between"
+                    className="rounded-xl border border-[#D4A94A]/20 bg-[#13100C] p-6 flex flex-col justify-between"
                   >
                     <div>
                       <div className="font-display text-4xl sm:text-5xl font-bold text-gold-gradient font-mono tabular-nums">
                         {pillar.value}
                       </div>
-                      <h3 className="mt-3 text-base font-semibold text-[#FCE7A2]">
+                      <h3 className="mt-3 text-base font-semibold text-[#F6F1E7]">
                         {pillar.label}
                       </h3>
                     </div>
-                    <p className="mt-3 text-sm text-[#B69347] leading-relaxed">
+                    <p className="mt-3 text-sm text-[#A59A8A] leading-relaxed">
                       {pillar.detail}
                     </p>
                   </motion.div>
@@ -232,17 +437,17 @@ export default function App() {
           {/* 3. SERVICES & PRICING SECTION */}
           <section
             id="services"
-            className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#0A0A0A]"
+            className="py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.services.kicker}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight text-balance">
+                <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
                   {t.services.title}
                 </h2>
-                <p className="mt-3 text-base text-[#E8C56E]/80 leading-relaxed">
+                <p className="mt-3 text-base text-[#C8BFB2] leading-relaxed">
                   {t.services.subtitle}
                 </p>
               </div>
@@ -262,19 +467,19 @@ export default function App() {
                         delay: idx * 0.08,
                         ease: EASE_OUT_EXPO,
                       }}
-                      className={`rounded-xl border p-7 sm:p-9 flex flex-col justify-between transition-colors duration-200 ${
+                      className={`rounded-2xl border p-7 sm:p-9 flex flex-col justify-between transition-colors duration-200 ${
                         isAdults
-                          ? 'border-[#D4AF37]/50 bg-gradient-to-b from-[#151208] to-[#0B0B0B]'
-                          : 'border-[#D4AF37]/30 bg-gradient-to-b from-[#12100A] to-[#0A0A0A]'
+                          ? 'border-[#D4A94A]/55 bg-gradient-to-b from-[#19140B] to-[#100D09]'
+                          : 'border-[#D4A94A]/28 bg-gradient-to-b from-[#15110C] to-[#0E0B08]'
                       }`}
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-4 pb-6 border-b border-[#D4AF37]/20">
+                        <div className="flex items-start justify-between gap-4 pb-6 border-b border-white/10">
                           <div>
-                            <div className="text-xs font-mono text-[#B69347] tracking-widest mb-2">
+                            <div className="text-xs font-mono text-[#DFB456] tracking-widest mb-2">
                               {svc.index} · {svc.duration} {t.services.durationUnit}
                             </div>
-                            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FCE7A2]">
+                            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F1E7]">
                               {svc.name}
                             </h3>
                           </div>
@@ -283,30 +488,30 @@ export default function App() {
                           </div>
                         </div>
 
-                        <p className="mt-6 text-sm sm:text-base text-[#E8C56E]/85 leading-relaxed">
+                        <p className="mt-6 text-sm sm:text-base text-[#D8D0C5] leading-relaxed">
                           {svc.description}
                         </p>
 
-                        <ul className="mt-6 space-y-2.5 text-sm text-[#B69347]">
+                        <ul className="mt-6 space-y-2.5 text-sm">
                           {svc.features.map((feat) => (
                             <li key={feat} className="flex items-start gap-2.5">
                               <span
-                                className="text-[#D4AF37] font-mono text-xs mt-1 shrink-0"
+                                className="text-[#DFB456] font-mono text-xs mt-1 shrink-0"
                                 aria-hidden="true"
                               >
                                 —
                               </span>
-                              <span className="text-[#E8C56E]/85">{feat}</span>
+                              <span className="text-[#C8BFB2]">{feat}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="mt-8 pt-6 border-t border-[#D4AF37]/15">
+                      <div className="mt-8 pt-6 border-t border-white/10">
                         <button
                           type="button"
                           onClick={() => handleBookService(svcId)}
-                          className={`w-full py-3.5 px-6 rounded-md text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer min-h-[46px] ${
+                          className={`w-full py-3.5 px-6 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer min-h-[46px] ${
                             isAdults ? 'btn-gold-primary' : 'btn-gold-outline'
                           }`}
                         >
@@ -321,10 +526,10 @@ export default function App() {
             </div>
           </section>
 
-          {/* 4. DEDICATED MASTER J.BAATYR SECTION */}
+          {/* 4. DEDICATED MASTER КАЙЧЫ SECTION */}
           <section
             id="master"
-            className="py-20 sm:py-28 border-t border-[#D4AF37]/15 bg-[#070707]"
+            className="py-20 sm:py-28 border-t border-white/10 bg-[#0B0907]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
@@ -336,23 +541,23 @@ export default function App() {
                   transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
                   className="lg:col-span-5"
                 >
-                  <div className="relative h-full min-h-[420px] sm:min-h-[540px] rounded-xl overflow-hidden border border-[#D4AF37]/35 bg-[#0E0E0E]">
+                  <div className="relative h-full min-h-[420px] sm:min-h-[540px] rounded-2xl overflow-hidden border border-[#D4A94A]/35 bg-[#120F0B]">
                     <ResilientImage
                       src={MASTER_IMAGE}
-                      alt="Master Barber J.Baatyr in Chicago"
+                      alt="Master Barber Кайчы in Chicago"
                       className="w-full h-full lg:h-full object-cover object-top"
-                      fallbackTitle="MASTER J.BAATYR"
+                      fallbackTitle="MASTER КАЙЧЫ"
                     />
                     <div
-                      className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#070707] via-[#070707]/60 to-transparent"
+                      className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B0907] via-[#0B0907]/65 to-transparent"
                       aria-hidden="true"
                     />
                     <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
                       <div>
-                        <div className="font-display text-2xl sm:text-3xl font-semibold text-[#FCE7A2]">
+                        <div className="font-display text-2xl sm:text-3xl font-bold text-[#F6F1E7]">
                           {t.master.name}
                         </div>
-                        <div className="text-xs font-mono text-[#D4AF37]">
+                        <div className="text-xs font-mono text-[#DFB456]">
                           {t.master.role}
                         </div>
                       </div>
@@ -369,13 +574,13 @@ export default function App() {
                   className="lg:col-span-7 flex flex-col justify-between py-2"
                 >
                   <div>
-                    <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                    <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                       {t.master.kicker}
                     </p>
-                    <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-gold-gradient tracking-tight">
+                    <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-gold-gradient tracking-tight">
                       {t.master.name}
                     </h2>
-                    <p className="mt-5 text-base sm:text-lg text-[#E8C56E]/85 leading-relaxed max-w-2xl">
+                    <p className="mt-5 text-base sm:text-lg text-[#D8D0C5] leading-relaxed max-w-2xl">
                       {t.master.bio}
                     </p>
 
@@ -383,15 +588,15 @@ export default function App() {
                       {t.master.highlights.map((item, idx) => (
                         <div
                           key={item.title}
-                          className="pt-4 border-t border-[#D4AF37]/20"
+                          className="pt-4 border-t border-white/12"
                         >
-                          <div className="text-xs font-mono text-[#B69347] mb-1.5">
+                          <div className="text-xs font-mono text-[#DFB456] mb-1.5">
                             0{idx + 1}.
                           </div>
-                          <h3 className="text-base font-semibold text-[#FCE7A2]">
+                          <h3 className="text-base font-semibold text-[#F6F1E7]">
                             {item.title}
                           </h3>
-                          <p className="mt-1.5 text-sm text-[#B69347] leading-relaxed">
+                          <p className="mt-1.5 text-sm text-[#A59A8A] leading-relaxed">
                             {item.detail}
                           </p>
                         </div>
@@ -403,7 +608,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('booking')}
-                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-md text-sm sm:text-base font-semibold btn-gold-primary whitespace-nowrap cursor-pointer min-h-[48px]"
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-sm sm:text-base font-semibold btn-gold-primary whitespace-nowrap cursor-pointer min-h-[48px]"
                     >
                       <span>{t.master.cta}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -415,45 +620,45 @@ export default function App() {
           </section>
 
           {/* 5. WORKING HOURS STRIP */}
-          <section className="py-16 border-t border-[#D4AF37]/15 bg-[#0B0B0B]">
+          <section className="py-16 border-t border-white/10 bg-[#0F0C09]">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-4">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-2">
+                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-2">
                     {t.hours.kicker}
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#FCE7A2] text-balance">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F1E7] text-balance">
                     {t.hours.title}
                   </h2>
                 </div>
 
                 <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="rounded-lg border border-[#D4AF37]/25 bg-[#070707] p-5">
-                    <div className="flex items-center gap-2 text-xs text-[#B69347] mb-2">
-                      <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
+                    <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
+                      <Clock className="w-3.5 h-3.5 text-[#DFB456]" />
                       <span>{t.hours.monSatLabel}</span>
                     </div>
-                    <div className="font-mono text-xl font-semibold text-[#FCE7A2] tabular-nums">
+                    <div className="font-mono text-xl font-semibold text-[#F6F1E7] tabular-nums">
                       {t.hours.monSatTime}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-[#D4AF37]/25 bg-[#070707] p-5">
-                    <div className="flex items-center gap-2 text-xs text-[#B69347] mb-2">
-                      <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
+                    <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
+                      <Clock className="w-3.5 h-3.5 text-[#DFB456]" />
                       <span>{t.hours.sunLabel}</span>
                     </div>
-                    <div className="font-mono text-xl font-semibold text-[#FCE7A2] tabular-nums">
+                    <div className="font-mono text-xl font-semibold text-[#F6F1E7] tabular-nums">
                       {t.hours.sunTime}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-[#D4AF37]/25 bg-[#070707] p-5">
-                    <div className="flex items-center gap-2 text-xs text-[#B69347] mb-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
+                    <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#DFB456]" />
                       <span>{t.hours.addressLabel}</span>
                     </div>
-                    <div className="text-sm font-medium text-[#FCE7A2] leading-snug">
+                    <div className="text-sm font-medium text-[#F6F1E7] leading-snug">
                       {t.hours.addressValue}
                     </div>
                   </div>
@@ -469,23 +674,24 @@ export default function App() {
             selectedService={selectedService}
             onSelectService={setSelectedService}
             refreshTrigger={bookingRefresh}
+            preselectedSlot={preselectedSlot}
           />
 
           {/* 7. INSTAGRAM PHOTO GALLERY */}
           <section
             id="gallery"
-            className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#070707]"
+            className="py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
                 <div className="max-w-xl">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                     {t.gallery.kicker}
                   </p>
-                  <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight">
+                  <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight">
                     {t.gallery.title}
                   </h2>
-                  <p className="mt-3 text-base text-[#E8C56E]/80 leading-relaxed">
+                  <p className="mt-3 text-base text-[#C8BFB2] leading-relaxed">
                     {t.gallery.subtitle}
                   </p>
                 </div>
@@ -494,9 +700,9 @@ export default function App() {
                   href={STUDIO_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md text-sm font-semibold btn-gold-outline whitespace-nowrap shrink-0 min-h-[44px]"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold btn-gold-outline whitespace-nowrap shrink-0 min-h-[44px]"
                 >
-                  <Instagram className="w-4 h-4" />
+                  <Instagram className="w-4 h-4 text-[#DFB456]" />
                   <span>{t.gallery.followInstagram}</span>
                 </a>
               </div>
@@ -509,9 +715,9 @@ export default function App() {
                       key={item.id}
                       type="button"
                       onClick={() => setLightboxItem({ ...item, src })}
-                      className="group text-left rounded-xl overflow-hidden border border-[#D4AF37]/20 bg-[#0D0D0D] hover:border-[#D4AF37]/55 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                      className="group text-left rounded-2xl overflow-hidden border border-white/12 bg-[#13100C] hover:border-[#DFB456]/60 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456]"
                     >
-                      <div className="aspect-[4/3] overflow-hidden bg-[#121212]">
+                      <div className="aspect-[4/3] overflow-hidden bg-[#18140F]">
                         <ResilientImage
                           src={src}
                           alt={item.title}
@@ -520,13 +726,13 @@ export default function App() {
                         />
                       </div>
                       <div className="p-4">
-                        <div className="text-xs font-mono text-[#B69347] truncate">
+                        <div className="text-xs font-mono text-[#DFB456] truncate">
                           {item.category}
                         </div>
-                        <h3 className="mt-1 text-base font-semibold text-[#FCE7A2] truncate">
+                        <h3 className="mt-1 text-base font-semibold text-[#F6F1E7] truncate">
                           {item.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#E8C56E]/75 line-clamp-2">
+                        <p className="mt-1 text-xs text-[#A59A8A] line-clamp-2">
                           {item.caption}
                         </p>
                       </div>
@@ -538,13 +744,16 @@ export default function App() {
           </section>
 
           {/* 8. CLIENT TESTIMONIALS */}
-          <section className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#0A0A0A]">
+          <section
+            id="reviews"
+            className="py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
+          >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.testimonials.kicker}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight text-balance">
+                <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
                   {t.testimonials.title}
                 </h2>
               </div>
@@ -553,21 +762,26 @@ export default function App() {
                 {t.testimonials.items.map((review) => (
                   <article
                     key={review.name}
-                    className="rounded-xl border border-[#D4AF37]/20 bg-[#0F0F0F] p-6 sm:p-7 flex flex-col justify-between"
+                    className="rounded-2xl border border-white/12 bg-[#16130F] p-6 sm:p-7 flex flex-col justify-between"
                   >
                     <div>
-                      <Quote className="w-6 h-6 text-[#D4AF37]/60 mb-4" aria-hidden="true" />
-                      <p className="text-sm sm:text-base text-[#E8C56E]/90 leading-relaxed">
+                      <Quote
+                        className="w-6 h-6 text-[#DFB456]/70 mb-4"
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm sm:text-base text-[#E4DDD2] leading-relaxed">
                         {review.quote}
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-[#D4AF37]/15">
-                      <div className="text-sm font-semibold text-[#FCE7A2]">
+                    <div className="mt-6 pt-4 border-t border-white/10">
+                      <div className="text-sm font-semibold text-[#F6F1E7]">
                         {review.name}
                       </div>
-                      <div className="text-xs text-[#B69347] mt-0.5">{review.role}</div>
-                      <div className="text-xs font-mono text-[#D4AF37]/80 mt-1">
+                      <div className="text-xs text-[#A59A8A] mt-0.5">
+                        {review.role}
+                      </div>
+                      <div className="text-xs font-mono text-[#DFB456] mt-1">
                         {review.service}
                       </div>
                     </div>
@@ -580,17 +794,17 @@ export default function App() {
           {/* 9. CONTACT SECTION */}
           <section
             id="contact"
-            className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#070707]"
+            className="py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.contact.kicker}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight">
+                <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight">
                   {t.contact.title}
                 </h2>
-                <p className="mt-3 text-base text-[#E8C56E]/80 leading-relaxed">
+                <p className="mt-3 text-base text-[#C8BFB2] leading-relaxed">
                   {t.contact.subtitle}
                 </p>
               </div>
@@ -600,14 +814,14 @@ export default function App() {
                   href={STUDIO_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-[#D4AF37]/25 bg-[#0D0D0D] hover:border-[#D4AF37]/70 hover:bg-[#14120A] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
                 >
-                  <Instagram className="w-6 h-6 text-[#D4AF37]" />
+                  <Instagram className="w-6 h-6 text-[#DFB456]" />
                   <div>
-                    <div className="text-base font-semibold text-[#FCE7A2]">
+                    <div className="text-base font-semibold text-[#F6F1E7]">
                       {t.contact.instagramBtn}
                     </div>
-                    <div className="text-xs font-mono text-[#B69347] mt-1">
+                    <div className="text-xs font-mono text-[#A59A8A] mt-1">
                       {t.contact.instagramHandle}
                     </div>
                   </div>
@@ -617,14 +831,14 @@ export default function App() {
                   href={whatsappDirectHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-[#D4AF37]/45 bg-[#131007] hover:border-[#FCE7A2] hover:bg-[#1B1609] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  className="rounded-2xl border border-[#DFB456]/45 bg-[#1B160B] hover:border-[#FBF0CC] hover:bg-[#241D0F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
                 >
-                  <MessageCircle className="w-6 h-6 text-[#FCE7A2]" />
+                  <MessageCircle className="w-6 h-6 text-[#DFB456]" />
                   <div>
-                    <div className="text-base font-semibold text-[#FCE7A2]">
+                    <div className="text-base font-semibold text-[#F6F1E7]">
                       {t.contact.whatsappBtn}
                     </div>
-                    <div className="text-xs text-[#D4AF37] mt-1">
+                    <div className="text-xs text-[#DFB456] mt-1">
                       {t.contact.whatsappSub}
                     </div>
                   </div>
@@ -634,14 +848,14 @@ export default function App() {
                   href={STUDIO_INFO.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-[#D4AF37]/25 bg-[#0D0D0D] hover:border-[#D4AF37]/70 hover:bg-[#14120A] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
                 >
-                  <MapPin className="w-6 h-6 text-[#D4AF37]" />
+                  <MapPin className="w-6 h-6 text-[#DFB456]" />
                   <div>
-                    <div className="text-base font-semibold text-[#FCE7A2]">
+                    <div className="text-base font-semibold text-[#F6F1E7]">
                       {t.contact.mapsBtn}
                     </div>
-                    <div className="text-xs text-[#B69347] mt-1">
+                    <div className="text-xs text-[#A59A8A] mt-1">
                       {t.contact.mapsSub}
                     </div>
                   </div>
@@ -649,14 +863,14 @@ export default function App() {
 
                 <a
                   href={STUDIO_INFO.phoneHref}
-                  className="rounded-xl border border-[#D4AF37]/25 bg-[#0D0D0D] hover:border-[#D4AF37]/70 hover:bg-[#14120A] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                  className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-6 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
                 >
-                  <Phone className="w-6 h-6 text-[#D4AF37]" />
+                  <Phone className="w-6 h-6 text-[#DFB456]" />
                   <div>
-                    <div className="text-base font-semibold text-[#FCE7A2]">
+                    <div className="text-base font-semibold text-[#F6F1E7]">
                       {t.contact.callBtn}
                     </div>
-                    <div className="text-xs font-mono tabular-nums text-[#B69347] mt-1">
+                    <div className="text-xs font-mono tabular-nums text-[#A59A8A] mt-1">
                       {t.contact.callSub}
                     </div>
                   </div>
@@ -673,22 +887,22 @@ export default function App() {
         </main>
 
         {/* QUIET FOOTER */}
-        <footer className="border-t border-[#D4AF37]/20 bg-[#050505] py-10">
+        <footer className="border-t border-white/10 bg-[#080705] py-10">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex items-center gap-3">
               <LogoEmblem className="w-7 h-7 shrink-0" />
               <div>
-                <div className="font-display text-lg font-semibold tracking-[0.12em] text-gold-gradient">
-                  J.BAATYR
+                <div className="font-display text-lg font-bold tracking-[0.14em] text-gold-gradient">
+                  КАЙЧЫ
                 </div>
-                <div className="text-xs text-[#B69347]">
+                <div className="text-xs text-[#A59A8A]">
                   {t.footer.masterCredit} · {t.footer.city}
                 </div>
               </div>
             </div>
 
-            <div className="text-xs text-[#B69347] font-mono tabular-nums">
-              © {new Date().getFullYear()} J.BAATYR. {t.footer.rights}
+            <div className="text-xs text-[#A59A8A] font-mono tabular-nums">
+              © {new Date().getFullYear()} КАЙЧЫ. {t.footer.rights}
             </div>
           </div>
         </footer>
@@ -703,18 +917,18 @@ export default function App() {
             aria-label={lightboxItem.title}
           >
             <div
-              className="relative max-w-2xl w-full rounded-xl border border-[#D4AF37]/35 bg-[#0D0D0D] overflow-hidden"
+              className="relative max-w-2xl w-full rounded-2xl border border-[#D4A94A]/35 bg-[#120F0B] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setLightboxItem(null)}
-                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-md bg-black/75 border border-[#D4AF37]/40 text-[#FCE7A2] flex items-center justify-center hover:bg-[#D4AF37] hover:text-[#070707] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/75 border border-[#D4A94A]/40 text-[#F6F1E7] flex items-center justify-center hover:bg-[#DFB456] hover:text-[#0B0907] transition-colors cursor-pointer"
                 aria-label="Close preview"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="aspect-[4/3] bg-[#070707]">
+              <div className="aspect-[4/3] bg-[#0B0907]">
                 <ResilientImage
                   src={lightboxItem.src}
                   alt={lightboxItem.title}
@@ -724,13 +938,13 @@ export default function App() {
               </div>
               <div className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-mono text-[#B69347]">
+                  <div className="text-xs font-mono text-[#DFB456]">
                     {lightboxItem.category}
                   </div>
-                  <div className="font-display text-2xl font-semibold text-[#FCE7A2] mt-0.5">
+                  <div className="font-display text-2xl font-bold text-[#F6F1E7] mt-0.5">
                     {lightboxItem.title}
                   </div>
-                  <p className="text-sm text-[#E8C56E]/80 mt-1">
+                  <p className="text-sm text-[#C8BFB2] mt-1">
                     {lightboxItem.caption}
                   </p>
                 </div>
@@ -738,7 +952,7 @@ export default function App() {
                   href={STUDIO_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-md text-xs font-semibold btn-gold-outline whitespace-nowrap shrink-0"
+                  className="px-4 py-2 rounded-full text-xs font-semibold btn-gold-outline whitespace-nowrap shrink-0"
                 >
                   Instagram
                 </a>

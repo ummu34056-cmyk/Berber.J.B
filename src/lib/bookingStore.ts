@@ -60,32 +60,19 @@ export const SERVICES: Record<ServiceId, ServiceDef> = {
   },
 };
 
-const MON_SAT_SLOTS = [
-  '09:00',
-  '10:00',
-  '11:00',
-  '12:00',
-  '13:00',
-  '14:00',
-  '15:00',
-  '16:00',
-  '17:00',
-  '18:00',
-  '19:00',
-];
+function buildHalfHourSlots(startHour: number, endHour: number): string[] {
+  const list: string[] = [];
+  for (let h = startHour; h < endHour; h += 1) {
+    const hh = String(h).padStart(2, '0');
+    list.push(`${hh}:00`, `${hh}:30`);
+  }
+  return list;
+}
 
-const SUNDAY_SLOTS = [
-  '10:00',
-  '11:00',
-  '12:00',
-  '13:00',
-  '14:00',
-  '15:00',
-  '16:00',
-  '17:00',
-];
+const MON_SAT_SLOTS = buildHalfHourSlots(9, 20);
+const SUNDAY_SLOTS = buildHalfHourSlots(10, 18);
 
-const STORE_FILE = path.join('/tmp', 'jbaatyr_bookings.json');
+const STORE_FILE = path.join('/tmp', 'kaichy_bookings.json');
 
 function getChicagoTodayStr(): string {
   const now = new Date();
@@ -110,7 +97,7 @@ function createInitialBookings(): BookingRecord[] {
   return [
     {
       id: 'seed-1',
-      referenceCode: 'JB-1042',
+      referenceCode: 'KC-1042',
       serviceId: 'adults',
       price: 50,
       date: today,
@@ -122,7 +109,7 @@ function createInitialBookings(): BookingRecord[] {
     },
     {
       id: 'seed-2',
-      referenceCode: 'JB-1043',
+      referenceCode: 'KC-1043',
       serviceId: 'kids',
       price: 30,
       date: today,
@@ -134,7 +121,7 @@ function createInitialBookings(): BookingRecord[] {
     },
     {
       id: 'seed-3',
-      referenceCode: 'JB-1044',
+      referenceCode: 'KC-1044',
       serviceId: 'adults',
       price: 50,
       date: tomorrow,
@@ -198,21 +185,26 @@ export function getDayAvailability(dateStr: string): DayAvailability {
     bookings.filter((b) => b.date === safeDate).map((b) => b.time),
   );
 
-  // If date is today in Chicago, filter out past hours
+  // If date is today in Chicago, filter out past time slots
   const todayStr = getChicagoTodayStr();
-  let currentChicagoHour = -1;
+  let currentChicagoMinutes = -1;
   if (safeDate === todayStr) {
-    const chicagoHourStr = new Intl.DateTimeFormat('en-US', {
+    const chicagoParts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Chicago',
       hour: '2-digit',
+      minute: '2-digit',
       hour12: false,
-    }).format(new Date());
-    currentChicagoHour = Number.parseInt(chicagoHourStr, 10);
+    }).formatToParts(new Date());
+    const h = Number.parseInt(chicagoParts.find((p) => p.type === 'hour')?.value || '0', 10);
+    const m = Number.parseInt(chicagoParts.find((p) => p.type === 'minute')?.value || '0', 10);
+    currentChicagoMinutes = h * 60 + m;
   }
 
   const slots: SlotAvailability[] = allSlots.map((time) => {
-    const slotHour = Number.parseInt(time.slice(0, 2), 10);
-    const isPastToday = safeDate === todayStr && slotHour <= currentChicagoHour;
+    const slotH = Number.parseInt(time.slice(0, 2), 10);
+    const slotM = Number.parseInt(time.slice(3, 5), 10);
+    const slotMinutes = slotH * 60 + slotM;
+    const isPastToday = safeDate === todayStr && slotMinutes <= currentChicagoMinutes;
     const isPastDate = safeDate < todayStr;
     return {
       time,
@@ -270,7 +262,7 @@ export function createBooking(input: CreateBookingInput): {
   const numericSuffix = 1050 + bookings.length;
   const record: BookingRecord = {
     id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    referenceCode: `JB-${numericSuffix}`,
+    referenceCode: `KC-${numericSuffix}`,
     serviceId,
     price: SERVICES[serviceId].price,
     date,

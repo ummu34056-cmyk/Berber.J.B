@@ -20,20 +20,37 @@ export interface TranslationBundle {
     about: string;
     services: string;
     master: string;
-    booking: string;
+    reviews: string;
     contact: string;
     bookCta: string;
   };
+  promoBanner: string;
   hero: {
     locationLine: string;
     headline: string;
     slogan: string;
     subtitle: string;
     primaryCta: string;
-    secondaryCta: string;
+    whatsappCta: string;
     hoursLabel: string;
     hoursShort: string;
   };
+  heroStats: {
+    value: string;
+    hasStar?: boolean;
+    label: string;
+  }[];
+  heroCard: {
+    statusOpenToday: string;
+    statusOpenTomorrow: string;
+    titleToday: string;
+    titleTomorrow: string;
+    subtitle: string;
+    hoursFooter: string;
+    addressFooter: string;
+    noSlots: string;
+  };
+  marqueeItems: string[];
   about: {
     kicker: string;
     title: string;
@@ -159,12 +176,12 @@ export interface TranslationBundle {
 }
 
 export const STUDIO_INFO = {
-  brand: 'J.BAATYR',
-  phoneDisplay: '+1 (312) 555-0199',
-  phoneHref: 'tel:+13125550199',
-  whatsappUrl: 'https://wa.me/13125550199',
-  instagramUrl: 'https://instagram.com/j.baatyr.barber',
-  instagramHandle: '@j.baatyr.barber',
+  brand: 'КАЙЧЫ',
+  phoneDisplay: '+1 (312) 909-3646',
+  phoneHref: 'tel:+13129093646',
+  whatsappUrl: 'https://wa.me/13129093646',
+  instagramUrl: 'https://instagram.com/barber.amerika',
+  instagramHandle: '@barber.amerika',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=418+N+State+St+Chicago+IL+60654',
   address: '418 N State St, River North, Chicago, IL 60654',
@@ -176,25 +193,50 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       about: 'Биз жөнүндө',
       services: 'Кызматтар',
       master: 'Мастер',
-      booking: 'Жазылуу',
+      reviews: 'Пикирлер',
       contact: 'Байланыш',
       bookCta: 'Жазылуу',
     },
+    promoBanner: 'Чикагодогу премиум барбершоп · Мастер Кайчыга онлайн жазылуу →',
     hero: {
       locationLine: 'Чикаго, Иллинойс · River North',
-      headline: 'J.BAATYR — ПРЕМИУМ БАРБЕРШОП',
+      headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Сиздин стилиңиз — биздин чеберчилик!»',
-      subtitle: 'Чикагодогу эркектер жана балдар үчүн премиум чач кыркуу кызматы.',
+      subtitle: 'Чикагодогу эркектер жана балдар үчүн премиум чач кыркуу кызматы. Өзүңүзгө бөлгөн убакыт, ысык сүлгү жана өз ишин билген мастер.',
       primaryCta: 'Жазылуу',
-      secondaryCta: 'Биз менен байланышуу',
+      whatsappCta: 'WhatsApp',
       hoursLabel: 'Иш убактысы',
       hoursShort: 'Дүй–Иш: 09:00–20:00 · Жек: 10:00–18:00',
     },
+    heroStats: [
+      { value: '4.9', hasStar: true, label: 'Чикагодо 300+ пикир' },
+      { value: '5 000+', label: 'туруктуу кардар' },
+      { value: '10+', label: 'жылдык тажрыйба' },
+    ],
+    heroCard: {
+      statusOpenToday: 'АЗЫР БОШ',
+      statusOpenTomorrow: 'ЭРТЕҢ БОШ',
+      titleToday: 'БҮГҮН БОШ УБАКЫТ',
+      titleTomorrow: 'ЭРТЕҢ БОШ УБАКЫТ',
+      subtitle: 'Убакытты басыңыз, 30 секундада жазыласыз',
+      hoursFooter: 'Дүй–Иш 09:00–20:00 · Жек 10:00–18:00',
+      addressFooter: 'Чикаго, 418 N State St',
+      noSlots: 'Бош убакыттар жаңыланууда...',
+    },
+    marqueeItems: [
+      'ФЕЙД',
+      'КЛАССИКА',
+      'САКАЛ',
+      'УСТАРА',
+      'КРОП',
+      'БАЛДАР ЧАЧЫ',
+      'СКИН-ФЕЙД',
+    ],
     about: {
       kicker: 'Биз жөнүндө',
       title: 'Ар бир деталда тактык жана люкс мамиле',
       description:
-        'J.BAATYR — Чикагонун жүрөгүндө жайгашкан жеке премиум барбершоп. Мастер J.Baatyr ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
+        'КАЙЧЫ — Чикагонун жүрөгүндө жайгашкан жеке премиум барбершоп. Мастер Кайчы ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
       pillars: [
         {
           value: '10+',
@@ -214,7 +256,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Жеке мамиле',
-          detail: 'Шашылышсыз, тынч атмосферада толук көңүл буруу — мастер J.Baatyr.',
+          detail: 'Шашылышсыз, тынч атмосферада толук көңүл буруу — мастер Кайчы.',
         },
       ],
     },
@@ -256,9 +298,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Башкы мастер',
-      name: 'J.Baatyr',
+      name: 'Кайчы',
       role: 'Негиздөөчү жана жалгыз мастер · Чикаго',
-      bio: 'J.BAATYR студиясында сизди бир гана тажрыйбалуу чебер — мастер J.Baatyr кабыл алат. 10 жылдан ашык эл аралык тажрыйба, миңдеген ыраазы кардарлар жана ар бир чач кыркууга болгон терең жоопкерчилик.',
+      bio: 'КАЙЧЫ студиясында сизди бир гана тажрыйбалуу чебер — мастер Кайчы кабыл алат. 10 жылдан ашык эл аралык тажрыйба, миңдеген ыраазы кардарлар жана ар бир чач кыркууга болгон терең жоопкерчилик.',
       highlights: [
         {
           title: '10 жылдык тажрыйба',
@@ -277,7 +319,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Тынч VIP атмосфера, тазалык жана кардардын убактысын сыйлоо.',
         },
       ],
-      cta: 'J.Baatyrга жазылуу',
+      cta: 'Кайчыга жазылуу',
     },
     hours: {
       kicker: 'Иш убактысы жана дарек',
@@ -310,7 +352,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'Күндүзгү график: 09:00–20:00',
       validationError: 'Атыңызды жана телефон номериңизди туура киргизип, бош убакытты тандаңыз.',
       successTitle: 'Жазылуу ийгиликтүү ырасталды',
-      successSubtitle: 'Мастер J.Baatyr сизди белгиленген убакытта күтөт.',
+      successSubtitle: 'Мастер Кайчы сизди белгиленген убакытта күтөт.',
       refLabel: 'Брон номери',
       bookAnother: 'Дагы жазылуу',
       sendWhatsApp: 'WhatsAppка жөнөтүү',
@@ -319,7 +361,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     gallery: {
       kicker: 'Instagram галерея',
-      title: '@j.baatyr.barber эмгектери',
+      title: '@barber.amerika эмгектери',
       subtitle: 'Чикагодогу студиябыздан жаңы стилдер, так фейддер жана люкс атмосфера.',
       followInstagram: 'Instagramга өтүү',
       items: [
@@ -333,7 +375,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Жапон болот кайчылары менен классикалык чеберчилик',
-          category: 'Мастер J.Baatyr',
+          category: 'Мастер Кайчы',
         },
         {
           id: 'kids',
@@ -358,7 +400,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Логистика компаниясынын директору, Chicago Loop',
           service: 'Чоңдорго чач кыркуу · $50',
           quote:
-            'Чикагодо 4 жылдан бери J.Baatyrга гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
+            'Чикагодо 4 жылдан бери Кайчыга гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
         },
         {
           name: 'Daniel Kowalski',
@@ -372,7 +414,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Атасы жана 7 жаштагы уулу, Lincoln Park',
           service: 'Балдарга чач кыркуу · $30',
           quote:
-            'Уулум мурун чач алдыргандан коркчу, J.Baatyrдын жумшак мамилесинен кийин өзү суранып келет. Экөөбүз тең бир жерден кырктырабыз.',
+            'Уулум мурун чач алдыргандан коркчу, мастер Кайчынын жумшак мамилесинен кийин өзү суранып келет. Экөөбүз тең бир жерден кырктырабыз.',
         },
       ],
     },
@@ -381,22 +423,22 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       title: 'Биз менен байланышуу',
       subtitle: 'Суроолоруңуз болсо же тез жазылгыңыз келсе, ыңгайлуу ыкманы тандаңыз.',
       instagramBtn: 'Instagram',
-      instagramHandle: '@j.baatyr.barber',
+      instagramHandle: '@barber.amerika',
       whatsappBtn: 'WhatsApp',
-      whatsappSub: 'Түз жазуу жана тез жооп',
+      whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
       mapsSub: '418 N State St, Chicago',
       callBtn: 'Телефон аркылуу байланышуу',
-      callSub: '+1 (312) 555-0199',
+      callSub: '+1 (312) 909-3646',
       mapTitle: 'Интерактивдүү карта · River North',
       mapOpenBtn: 'Картадан ачуу',
     },
     chat: {
       launcherLabel: 'AI Консьерж',
-      title: 'J.BAATYR AI Консьерж',
+      title: 'КАЙЧЫ AI Консьерж',
       subtitle: 'Кыргызча · Русский · English',
       welcomeMessage:
-        'Саламатсызбы! Мен J.BAATYR барбершопунун акылдуу жардамчысымын. Баалар, иш убактысы, бош орундар же жазылуу боюнча суроо бериңиз.',
+        'Саламатсызбы! Мен КАЙЧЫ барбершопунун акылдуу жардамчысымын. Баалар, иш убактысы, бош орундар же жазылуу боюнча суроо бериңиз.',
       inputPlaceholder: 'Сурооңузду жазыңыз (мисалы: бүгүн бош убакыт барбы?)...',
       sendBtn: 'Жөнөтүү',
       thinking: 'Жооп даярдалууда...',
@@ -413,7 +455,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'Бардык укуктар корголгон.',
       city: 'Чикаго, Иллинойс',
-      masterCredit: 'Мастер J.Baatyr жеке студиясы',
+      masterCredit: 'Мастер Кайчы жеке студиясы',
     },
   },
   ru: {
@@ -421,25 +463,50 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       about: 'О нас',
       services: 'Услуги',
       master: 'Мастер',
-      booking: 'Запись',
+      reviews: 'Отзывы',
       contact: 'Контакты',
       bookCta: 'Записаться',
     },
+    promoBanner: 'Премиум барбершоп в Чикаго · Онлайн-запись к мастеру Кайчы →',
     hero: {
       locationLine: 'Чикаго, Иллинойс · River North',
-      headline: 'J.BAATYR — ПРЕМИУМ БАРБЕРШОП',
+      headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Ваш стиль — наше мастерство!»',
-      subtitle: 'Премиальные стрижки для мужчин и детей в самом сердце Чикаго.',
+      subtitle: 'Премиальные стрижки для мужчин и детей в Чикаго. Внимание к каждой детали, горячее полотенце и мастер своего дела.',
       primaryCta: 'Записаться',
-      secondaryCta: 'Связаться с нами',
+      whatsappCta: 'WhatsApp',
       hoursLabel: 'Часы работы',
       hoursShort: 'Пн–Сб: 09:00–20:00 · Вс: 10:00–18:00',
     },
+    heroStats: [
+      { value: '4.9', hasStar: true, label: '300+ отзывов в Чикаго' },
+      { value: '5 000+', label: 'постоянных клиентов' },
+      { value: '10+', label: 'лет опыта' },
+    ],
+    heroCard: {
+      statusOpenToday: 'СВОБОДНО СЕГОДНЯ',
+      statusOpenTomorrow: 'СВОБОДНО ЗАВТРА',
+      titleToday: 'СВОБОДНЫЕ ОКНА СЕГОДНЯ',
+      titleTomorrow: 'СВОБОДНЫЕ ОКНА ЗАВТРА',
+      subtitle: 'Нажмите на время — запись за 30 секунд',
+      hoursFooter: 'Пн–Сб 09:00–20:00 · Вс 10:00–18:00',
+      addressFooter: 'Чикаго, 418 N State St',
+      noSlots: 'Загрузка свободных окон...',
+    },
+    marqueeItems: [
+      'ФЕЙД',
+      'КЛАССИКА',
+      'БОРОДА',
+      'БРИТЬЁ',
+      'КРОП',
+      'ДЕТСКАЯ СТРИЖКА',
+      'СКИН-ФЕЙД',
+    ],
     about: {
       kicker: 'О нас',
       title: 'Безупречность в каждой линии и персональный сервис',
       description:
-        'J.BAATYR — авторский барбершоп премиум-класса в Чикаго. Мастер J.Baatyr создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
+        'КАЙЧЫ — авторский барбершоп премиум-класса в Чикаго. Мастер Кайчы создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
       pillars: [
         {
           value: '10+',
@@ -459,7 +526,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Особый подход',
-          detail: 'Внимание к деталям без спешки в приватной атмосфере — мастер J.Baatyr.',
+          detail: 'Внимание к деталям без спешки в приватной атмосфере — мастер Кайчы.',
         },
       ],
     },
@@ -501,9 +568,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Главный мастер',
-      name: 'J.Baatyr',
+      name: 'Кайчы',
       role: 'Основатель и единственный мастер · Чикаго',
-      bio: 'В студии J.BAATYR работает один-единственный мастер — J.Baatyr. Более 10 лет профессионального опыта, тысячи постоянных клиентов и абсолютная преданность своему делу.',
+      bio: 'В студии КАЙЧЫ работает один-единственный мастер — Кайчы. Более 10 лет профессионального опыта, тысячи постоянных клиентов и абсолютная преданность своему делу.',
       highlights: [
         {
           title: '10 лет опыта',
@@ -522,7 +589,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Приватный комфорт, пунктуальность и безукоризненная чистота.',
         },
       ],
-      cta: 'Записаться к J.Baatyr',
+      cta: 'Записаться к Кайчы',
     },
     hours: {
       kicker: 'График и адрес',
@@ -555,7 +622,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'График Пн–Сб: 09:00–20:00',
       validationError: 'Пожалуйста, выберите свободное время и введите имя и телефон.',
       successTitle: 'Запись успешно подтверждена',
-      successSubtitle: 'Мастер J.Baatyr будет ждать вас в выбранное время.',
+      successSubtitle: 'Мастер Кайчы будет ждать вас в выбранное время.',
       refLabel: 'Код брони',
       bookAnother: 'Новая запись',
       sendWhatsApp: 'Отправить в WhatsApp',
@@ -564,7 +631,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     gallery: {
       kicker: 'Галерея Instagram',
-      title: 'Работы @j.baatyr.barber',
+      title: 'Работы @barber.amerika',
       subtitle: 'Свежие мужские и детские образы из нашей студии в Чикаго.',
       followInstagram: 'Открыть Instagram',
       items: [
@@ -578,7 +645,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Классическая техника японскими ножницами',
-          category: 'Мастер J.Baatyr',
+          category: 'Мастер Кайчы',
         },
         {
           id: 'kids',
@@ -603,21 +670,21 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Директор логистической компании, Chicago Loop',
           service: 'Мужская стрижка · $50',
           quote:
-            'Хожу в Чикаго только к J.Baatyr уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
+            'Хожу в Чикаго только к Кайчы уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
         },
         {
           name: 'Daniel Kowalski',
           role: 'Архитектор, River North',
           service: 'Мужская стрижка · $50',
           quote:
-            'Долго искал в городе спокойную студию с вниманием к деталям. Работа ножницами у J.Baatyr — на высшем уровне.',
+            'Долго искал в городе спокойную студию с вниманием к деталям. Работа ножницами у Кайчы — на высшем уровне.',
         },
         {
           name: 'Айбек и Эмир Касымовы',
           role: 'Отец и сын 7 лет, Lincoln Park',
           service: 'Детская стрижка · $30',
           quote:
-            'Раньше сын боялся стричься, но с J.Baatyr все прошло спокойно и с улыбкой. Теперь ходим сюда вдвоем.',
+            'Раньше сын боялся стричься, но с Кайчы все прошло спокойно и с улыбкой. Теперь ходим сюда вдвоем.',
         },
       ],
     },
@@ -626,22 +693,22 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       title: 'Свяжитесь с нами',
       subtitle: 'Выберите удобный способ для связи, навигации или быстрой консультации.',
       instagramBtn: 'Instagram',
-      instagramHandle: '@j.baatyr.barber',
+      instagramHandle: '@barber.amerika',
       whatsappBtn: 'WhatsApp',
-      whatsappSub: 'Написать напрямую',
+      whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
       mapsSub: '418 N State St, Chicago',
       callBtn: 'Позвонить',
-      callSub: '+1 (312) 555-0199',
+      callSub: '+1 (312) 909-3646',
       mapTitle: 'Интерактивная карта · River North',
       mapOpenBtn: 'Открыть в Google Картах',
     },
     chat: {
       launcherLabel: 'AI Консьерж',
-      title: 'J.BAATYR AI Консьерж',
+      title: 'КАЙЧЫ AI Консьерж',
       subtitle: 'Кыргызча · Русский · English',
       welcomeMessage:
-        'Здравствуйте! Я умный консьерж барбершопа J.BAATYR. Подскажу цены, часы работы, свободные окна и помогу записаться.',
+        'Здравствуйте! Я умный консьерж барбершопа КАЙЧЫ. Подскажу цены, часы работы, свободные окна и помогу записаться.',
       inputPlaceholder: 'Задайте вопрос (например: есть ли окна сегодня?)...',
       sendBtn: 'Отправить',
       thinking: 'Печатает ответ...',
@@ -658,7 +725,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'Все права защищены.',
       city: 'Чикаго, Иллинойс',
-      masterCredit: 'Авторская студия мастера J.Baatyr',
+      masterCredit: 'Авторская студия мастера Кайчы',
     },
   },
   en: {
@@ -666,25 +733,50 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       about: 'About',
       services: 'Services',
       master: 'Master',
-      booking: 'Book',
+      reviews: 'Reviews',
       contact: 'Contact',
       bookCta: 'Book Now',
     },
+    promoBanner: 'Chicago Luxury Barbershop · Book online with Master Кайчы →',
     hero: {
       locationLine: 'Chicago, Illinois · River North',
-      headline: 'J.BAATYR — PREMIUM BARBERSHOP',
+      headline: 'КАЙЧЫ — PREMIUM BARBERSHOP',
       slogan: '"Your Style — Our Craft!"',
-      subtitle: 'Bespoke luxury haircuts for gentlemen and boys in Chicago.',
+      subtitle: 'Bespoke luxury haircuts for gentlemen and boys in Chicago. Unrushed precision, warm towel finish, and true craft.',
       primaryCta: 'Book Now',
-      secondaryCta: 'Contact Us',
+      whatsappCta: 'WhatsApp',
       hoursLabel: 'Hours',
       hoursShort: 'Mon–Sat: 09:00–20:00 · Sun: 10:00–18:00',
     },
+    heroStats: [
+      { value: '4.9', hasStar: true, label: '300+ Chicago Reviews' },
+      { value: '5,000+', label: 'Loyal Clients' },
+      { value: '10+', label: 'Years Experience' },
+    ],
+    heroCard: {
+      statusOpenToday: 'OPEN TODAY',
+      statusOpenTomorrow: 'OPEN TOMORROW',
+      titleToday: 'OPEN SLOTS TODAY',
+      titleTomorrow: 'OPEN SLOTS TOMORROW',
+      subtitle: 'Tap a time to book in 30 seconds',
+      hoursFooter: 'Mon–Sat 09:00–20:00 · Sun 10:00–18:00',
+      addressFooter: 'Chicago, 418 N State St',
+      noSlots: 'Checking live slots...',
+    },
+    marqueeItems: [
+      'FADE',
+      'CLASSIC',
+      'BEARD',
+      'RAZOR',
+      'CROP',
+      'KIDS CUT',
+      'SKIN FADE',
+    ],
     about: {
       kicker: 'About Us',
       title: 'Precision craftsmanship and tailored hospitality',
       description:
-        'J.BAATYR is a private luxury barbershop in downtown Chicago. Master J.Baatyr delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
+        'КАЙЧЫ is a private luxury barbershop in downtown Chicago. Master Кайчы delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
       pillars: [
         {
           value: '10+',
@@ -704,7 +796,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Personal Care',
-          detail: 'Unrushed one-on-one sessions led exclusively by Master J.Baatyr.',
+          detail: 'Unrushed one-on-one sessions led exclusively by Master Кайчы.',
         },
       ],
     },
@@ -746,9 +838,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Master Barber',
-      name: 'J.Baatyr',
+      name: 'Кайчы',
       role: 'Founder & Sole Master Barber · Chicago',
-      bio: 'At J.BAATYR, you are always in the hands of one dedicated master—J.Baatyr himself. With over 10 years of experience and 5,000+ regular clients, every haircut receives undivided mastery.',
+      bio: 'At КАЙЧЫ, you are always in the hands of one dedicated master—Кайчы himself. With over 10 years of experience and 5,000+ regular clients, every haircut receives undivided mastery.',
       highlights: [
         {
           title: '10 Years of Experience',
@@ -767,7 +859,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Private luxury studio atmosphere with strict punctuality and hygiene.',
         },
       ],
-      cta: 'Book with J.Baatyr',
+      cta: 'Book with Кайчы',
     },
     hours: {
       kicker: 'Hours & Location',
@@ -800,7 +892,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'Mon–Sat hours: 09:00–20:00',
       validationError: 'Please select an available time slot and enter your name and phone number.',
       successTitle: 'Appointment Confirmed',
-      successSubtitle: 'Master J.Baatyr looks forward to welcoming you.',
+      successSubtitle: 'Master Кайчы looks forward to welcoming you.',
       refLabel: 'Confirmation Code',
       bookAnother: 'Book Another Visit',
       sendWhatsApp: 'Send to WhatsApp',
@@ -809,7 +901,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     gallery: {
       kicker: 'Instagram Gallery',
-      title: 'Craft by @j.baatyr.barber',
+      title: 'Craft by @barber.amerika',
       subtitle: 'Recent cuts, precision scissor work, and our Chicago studio aesthetic.',
       followInstagram: 'View Instagram',
       items: [
@@ -823,7 +915,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Hand-crafted silhouette with Japanese steel shears',
-          category: 'Master J.Baatyr',
+          category: 'Master Кайчы',
         },
         {
           id: 'kids',
@@ -848,45 +940,45 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Logistics Director, Chicago Loop',
           service: 'Adult Haircut · $50',
           quote:
-            'I have been coming exclusively to J.Baatyr in Chicago for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
+            'I have been coming exclusively to Кайчы in Chicago for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
         },
         {
           name: 'Daniel Kowalski',
           role: 'Principal Architect, River North',
           service: 'Adult Haircut · $50',
           quote:
-            'It is rare to find a calm, private studio where every millimeter matters. J.Baatyr’s scissor-over-comb work is unmatched in River North.',
+            'It is rare to find a calm, private studio where every millimeter matters. Кайчы’s scissor-over-comb work is unmatched in River North.',
         },
         {
           name: 'Aibek & Emir Kasymov',
           role: 'Father & 7-Year-Old Son, Lincoln Park',
           service: 'Kids Haircut · $30',
           quote:
-            'My son used to dread haircuts, but J.Baatyr’s patience changed everything. Now we book our appointments together every month.',
+            'My son used to dread haircuts, but Кайчы’s patience changed everything. Now we book our appointments together every month.',
         },
       ],
     },
     contact: {
       kicker: 'Contact',
-      title: 'Connect with J.BAATYR',
+      title: 'Connect with КАЙЧЫ',
       subtitle: 'Reach out directly on Instagram, WhatsApp, phone, or get directions in Chicago.',
       instagramBtn: 'Instagram',
-      instagramHandle: '@j.baatyr.barber',
+      instagramHandle: '@barber.amerika',
       whatsappBtn: 'WhatsApp',
-      whatsappSub: 'Direct message & quick reply',
+      whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
       mapsSub: '418 N State St, Chicago',
       callBtn: 'Call Studio',
-      callSub: '+1 (312) 555-0199',
+      callSub: '+1 (312) 909-3646',
       mapTitle: 'Interactive Map · River North',
       mapOpenBtn: 'Open in Google Maps',
     },
     chat: {
       launcherLabel: 'AI Concierge',
-      title: 'J.BAATYR AI Concierge',
+      title: 'КАЙЧЫ AI Concierge',
       subtitle: 'Kyrgyz · Russian · English',
       welcomeMessage:
-        'Welcome to J.BAATYR Chicago! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
+        'Welcome to КАЙЧЫ Chicago! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
       inputPlaceholder: 'Ask anything (e.g., Any free slots today?)...',
       sendBtn: 'Send',
       thinking: 'Preparing reply...',
@@ -903,7 +995,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'All rights reserved.',
       city: 'Chicago, Illinois',
-      masterCredit: 'Private Studio of Master J.Baatyr',
+      masterCredit: 'Private Studio of Master Кайчы',
     },
   },
 };

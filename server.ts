@@ -41,7 +41,7 @@ function getGeminiClient(): GoogleGenAI | null {
 const getAvailabilityDeclaration: FunctionDeclaration = {
   name: 'get_available_slots',
   description:
-    'Check real-time available haircut appointment times for Master J.Baatyr on a specific date in Chicago.',
+    'Check real-time available haircut appointment times for Master Кайчы on a specific date in Chicago.',
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -57,7 +57,7 @@ const getAvailabilityDeclaration: FunctionDeclaration = {
 const bookAppointmentDeclaration: FunctionDeclaration = {
   name: 'book_appointment',
   description:
-    'Book a confirmed haircut appointment with Master J.Baatyr once the client has explicitly chosen a service (kids or adults), date, time, full name, and phone number.',
+    'Book a confirmed haircut appointment with Master Кайчы once the client has explicitly chosen a service (kids or adults), date, time, full name, and phone number.',
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -88,15 +88,15 @@ const bookAppointmentDeclaration: FunctionDeclaration = {
 
 function buildSystemInstruction(uiLanguage: LangCode): string {
   const todayChicago = getTodayChicagoDate();
-  return `You are the official Luxury AI Concierge for J.BAATYR — Premium Barbershop in Chicago, IL.
+  return `You are the official Luxury AI Concierge for КАЙЧЫ — Premium Barbershop in Chicago, IL.
 
 STUDIO FACTS (ABSOLUTE TRUTH — NEVER CONTRADICT):
-- Brand: J.BAATYR — ПРЕМИУМ БАРБЕРШОП (J.BAATYR — Premium Barbershop)
+- Brand: КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП (КАЙЧЫ — Premium Barbershop)
 - Slogan: Kyrgyz: «Сиздин стилиңиз — биздин чеберчилик!» | Russian: «Ваш стиль — наше мастерство!» | English: "Your Style — Our Craft!"
 - Location: 418 N State St, River North, Chicago, IL 60654
-- Phone & WhatsApp: +1 (312) 555-0199 (WhatsApp link: https://wa.me/13125550199)
-- Instagram: @j.baatyr.barber
-- Master Barber: ONLY ONE master barber works at this studio — Master J.Baatyr (10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men and boys).
+- Phone & WhatsApp: +1 (312) 909-3646 (WhatsApp link: https://wa.me/13129093646)
+- Instagram: @barber.amerika
+- Master Barber: ONLY ONE master barber works at this studio — Master Кайчы (10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men and boys).
 - Services & Prices:
   1. Kids Haircut (Балдарга чач кыркуу / Детская стрижка): $30
   2. Adult Haircut (Чоңдорго чач кыркуу / Мужская стрижка): $50
@@ -124,7 +124,7 @@ async function startServer() {
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, studio: 'J.BAATYR', city: 'Chicago' });
+    res.json({ ok: true, studio: 'КАЙЧЫ', city: 'Chicago' });
   });
 
   // Live availability endpoint
@@ -357,7 +357,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`J.BAATYR Barbershop server listening on http://0.0.0.0:${PORT}`);
+    console.log(`КАЙЧЫ Barbershop server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -151,11 +151,15 @@ export const AiConcierge: React.FC<AiConciergeProps> = ({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2.5 px-4 py-3 rounded-full btn-gold-primary shadow-[0_10px_30px_rgba(0,0,0,0.75)] cursor-pointer whitespace-nowrap min-h-[44px]"
+          className="relative inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#16120D] border border-[#D4A94A]/55 text-[#DFB456] hover:border-[#FBF0CC] hover:bg-[#1E1912] shadow-[0_12px_30px_rgba(0,0,0,0.8)] transition-colors cursor-pointer"
           aria-label={t.chat.launcherLabel}
+          title={t.chat.launcherLabel}
         >
-          <Sparkles className="w-4 h-4 shrink-0" />
-          <span className="text-xs sm:text-sm font-semibold">{t.chat.launcherLabel}</span>
+          <Sparkles className="w-5 h-5" />
+          <span
+            className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-[#DFB456] border border-[#0B0907]"
+            aria-hidden="true"
+          />
         </button>
       ) : (
         <div

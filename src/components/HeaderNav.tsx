@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Scissors, X } from 'lucide-react';
 import type { LangCode } from '../lib/bookingStore';
 import type { TranslationBundle } from '../i18n/translations';
-import { LogoEmblem } from './LogoEmblem';
 
 interface HeaderNavProps {
   lang: LangCode;
@@ -12,7 +11,7 @@ interface HeaderNavProps {
 }
 
 const LANG_OPTIONS: { code: LangCode; label: string }[] = [
-  { code: 'ky', label: 'KY' },
+  { code: 'ky', label: 'KG' },
   { code: 'ru', label: 'RU' },
   { code: 'en', label: 'EN' },
 ];
@@ -26,9 +25,10 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { href: '#about', label: t.nav.about },
     { href: '#services', label: t.nav.services },
     { href: '#master', label: t.nav.master },
+    { href: '#gallery', label: t.gallery.kicker },
+    { href: '#reviews', label: t.nav.reviews },
     { href: '#contact', label: t.nav.contact },
   ];
 
@@ -39,36 +39,43 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070707]/90 backdrop-blur-md border-b border-[#D4AF37]/20">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-40 bg-[#0B0907]/95 backdrop-blur-md border-b border-white/10">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-4 lg:gap-8">
+        {/* Zone 1: Framed Gold Brand Box */}
         <a
           href="#top"
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+          className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-lg border border-[#D4A94A]/85 bg-[#110E0B] hover:border-[#FBF0CC] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456]"
         >
-          <LogoEmblem className="w-8 h-8 shrink-0" />
-          <span className="font-display text-xl sm:text-2xl font-semibold tracking-[0.12em] text-gold-gradient whitespace-nowrap">
-            J.BAATYR
+          <span className="w-8 h-8 rounded-full border border-[#D4A94A]/70 flex items-center justify-center text-[#DFB456] shrink-0">
+            <Scissors className="w-4 h-4" />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-lg font-bold tracking-[0.14em] text-[#F6F1E7] whitespace-nowrap">
+              КАЙЧЫ
+            </span>
+            <span className="text-[9px] font-mono tracking-[0.22em] text-[#DFB456] mt-1 whitespace-nowrap">
+              BARBER · CHICAGO
+            </span>
           </span>
         </a>
 
-        {/* Zone 2: Clean single-line text nav links */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-[#E8C56E]/85 hover:text-[#FCE7A2] transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#D4AF37]/70"
+              className="text-sm font-medium text-[#D8D0C5] hover:text-[#FBF0CC] transition-colors duration-150 whitespace-nowrap shrink-0 py-1"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Language Switcher + Primary CTA */}
+        {/* Zone 3: Capsule Language Switcher (KG / RU / EN) + Gold Pill CTA */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <div
-            className="flex items-center p-0.5 rounded-md bg-[#121212] border border-[#D4AF37]/25 shrink-0"
+            className="flex items-center p-1 rounded-full bg-[#171410] border border-white/12 shrink-0"
             role="group"
             aria-label="Language switcher"
           >
@@ -79,10 +86,10 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
                   key={opt.code}
                   type="button"
                   onClick={() => onChangeLang(opt.code)}
-                  className={`px-2 py-1 text-xs font-mono font-medium rounded transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer min-h-[28px] ${
+                  className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer min-h-[28px] ${
                     active
-                      ? 'bg-[#D4AF37] text-[#070707]'
-                      : 'text-[#E8C56E]/75 hover:text-[#FCE7A2]'
+                      ? 'bg-[#DFB456] text-[#0B0907]'
+                      : 'text-[#BDB3A4] hover:text-[#F6F1E7]'
                   }`}
                 >
                   {opt.label}
@@ -94,7 +101,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
           <button
             type="button"
             onClick={onBookClick}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-md btn-gold-primary whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-xs sm:text-sm font-semibold rounded-full btn-gold-primary whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
           >
             {t.nav.bookCta}
           </button>
@@ -102,7 +109,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#D4AF37]/30 text-[#F3D37A] hover:bg-[#D4AF37]/10 transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#D4A94A]/40 text-[#F6F1E7] hover:bg-[#D4A94A]/15 transition-colors cursor-pointer"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -113,13 +120,13 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#D4AF37]/20 bg-[#0A0A0A] px-4 py-4 space-y-2">
+        <div className="lg:hidden border-t border-white/10 bg-[#0E0C09] px-4 py-4 space-y-2">
           {navItems.map((item) => (
             <button
               key={item.href}
               type="button"
               onClick={() => handleMobileNav(item.href)}
-              className="w-full text-left px-3 py-2.5 text-base font-medium text-[#E8C56E] hover:bg-[#D4AF37]/10 rounded-md transition-colors cursor-pointer"
+              className="w-full text-left px-3 py-2.5 text-base font-medium text-[#F6F1E7] hover:bg-[#D4A94A]/15 rounded-md transition-colors cursor-pointer"
             >
               {item.label}
             </button>
@@ -130,7 +137,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
               setMobileOpen(false);
               onBookClick();
             }}
-            className="w-full mt-2 px-4 py-3 text-sm font-semibold rounded-md btn-gold-primary cursor-pointer"
+            className="w-full mt-2 px-5 py-3 text-sm font-semibold rounded-full btn-gold-primary cursor-pointer"
           >
             {t.nav.bookCta}
           </button>
