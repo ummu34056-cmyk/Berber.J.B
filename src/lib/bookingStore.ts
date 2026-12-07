@@ -1,6 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-
 export type ServiceId = 'kids' | 'adults';
 export type LangCode = 'ky' | 'ru' | 'en';
 
@@ -72,8 +69,6 @@ function buildHalfHourSlots(startHour: number, endHour: number): string[] {
 const MON_SAT_SLOTS = buildHalfHourSlots(9, 20);
 const SUNDAY_SLOTS = buildHalfHourSlots(10, 18);
 
-const STORE_FILE = path.join('/tmp', 'kaichy_bookings.json');
-
 function getChicagoTodayStr(): string {
   const now = new Date();
   const formatter = new Intl.DateTimeFormat('en-CA', {
@@ -134,36 +129,118 @@ function createInitialBookings(): BookingRecord[] {
   ];
 }
 
-let memoryBookings: BookingRecord[] | null = null;
+// ---------------------------------------------------------------------------
+// Storage
+//
+// On Vercel (serverless) the file system is not shared between requests, so
+// bookings are kept in Upstash Redis when its REST credentials are configured
+// (Vercel Marketplace → Upstash Redis sets KV_REST_API_URL / KV_REST_API_TOKEN,
+// or set UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN yourself).
+// Without them, an in-memory store with demo bookings is used (local dev only).
+// ---------------------------------------------------------------------------
 
-function loadBookings(): BookingRecord[] {
-  if (memoryBookings) {
-    return memoryBookings;
-  }
-  try {
-    if (fs.existsSync(STORE_FILE)) {
-      const raw = fs.readFileSync(STORE_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        memoryBookings = parsed;
-        return memoryBookings;
-      }
-    }
-  } catch {
-    // Fallback to fresh store if temp file cannot be read
-  }
-  memoryBookings = createInitialBookings();
-  saveBookings(memoryBookings);
-  return memoryBookings;
+const KEY_PREFIX = 'kaichy';
+const SLOT_TTL_SECONDS = 60 * 60 * 24 * 120;
+
+interface BookingStorage {
+  kind: 'redis' | 'memory';
+  /** Bookings for the given date and times (missing entries = free slots). */
+  getTakenTimes(date: string, times: string[]): Promise<Set<string>>;
+  /** Atomically claim a slot. Returns false if it is already taken. */
+  claimSlot(record: BookingRecord): Promise<boolean>;
+  nextSequence(): Promise<number>;
 }
 
-function saveBookings(bookings: BookingRecord[]): void {
-  memoryBookings = bookings;
-  try {
-    fs.writeFileSync(STORE_FILE, JSON.stringify(bookings, null, 2), 'utf-8');
-  } catch {
-    // Keep in-memory state if /tmp write is restricted
+function slotKey(date: string, time: string): string {
+  return `${KEY_PREFIX}:slot:${date}:${time}`;
+}
+
+function getRedisConfig(): { url: string; token: string } | null {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim();
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
+  return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
+}
+
+function createRedisStorage(config: { url: string; token: string }): BookingStorage {
+  async function command<T>(args: (string | number)[]): Promise<T> {
+    const res = await fetch(config.url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(args),
+    });
+    const data = (await res.json()) as { result?: T; error?: string };
+    if (!res.ok || data.error) {
+      throw new Error(`Redis error: ${data.error || res.status}`);
+    }
+    return data.result as T;
   }
+
+  return {
+    kind: 'redis',
+    async getTakenTimes(date, times) {
+      if (times.length === 0) return new Set();
+      const values = await command<(string | null)[]>([
+        'MGET',
+        ...times.map((t) => slotKey(date, t)),
+      ]);
+      return new Set(times.filter((_t, i) => values[i] !== null));
+    },
+    async claimSlot(record) {
+      const result = await command<string | null>([
+        'SET',
+        slotKey(record.date, record.time),
+        JSON.stringify(record),
+        'NX',
+        'EX',
+        SLOT_TTL_SECONDS,
+      ]);
+      return result === 'OK';
+    },
+    async nextSequence() {
+      return command<number>(['INCR', `${KEY_PREFIX}:refseq`]);
+    },
+  };
+}
+
+function createMemoryStorage(): BookingStorage {
+  const slots = new Map<string, BookingRecord>();
+  for (const seed of createInitialBookings()) {
+    slots.set(slotKey(seed.date, seed.time), seed);
+  }
+  let sequence = slots.size;
+  return {
+    kind: 'memory',
+    async getTakenTimes(date, times) {
+      return new Set(times.filter((t) => slots.has(slotKey(date, t))));
+    },
+    async claimSlot(record) {
+      const key = slotKey(record.date, record.time);
+      if (slots.has(key)) return false;
+      slots.set(key, record);
+      return true;
+    },
+    async nextSequence() {
+      sequence += 1;
+      return sequence;
+    },
+  };
+}
+
+let storage: BookingStorage | null = null;
+
+function getStorage(): BookingStorage {
+  if (!storage) {
+    const redis = getRedisConfig();
+    storage = redis ? createRedisStorage(redis) : createMemoryStorage();
+  }
+  return storage;
+}
+
+export function getStorageKind(): 'redis' | 'memory' {
+  return getStorage().kind;
 }
 
 export function isValidDateStr(dateStr: string): boolean {
@@ -172,7 +249,7 @@ export function isValidDateStr(dateStr: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === dateStr;
 }
 
-export function getDayAvailability(dateStr: string): DayAvailability {
+export async function getDayAvailability(dateStr: string): Promise<DayAvailability> {
   const safeDate = isValidDateStr(dateStr) ? dateStr : getChicagoTodayStr();
   const d = new Date(`${safeDate}T12:00:00Z`);
   const dayOfWeek = d.getUTCDay();
@@ -180,10 +257,7 @@ export function getDayAvailability(dateStr: string): DayAvailability {
   const allSlots = isSunday ? SUNDAY_SLOTS : MON_SAT_SLOTS;
   const hoursLabel = isSunday ? '10:00–18:00' : '09:00–20:00';
 
-  const bookings = loadBookings();
-  const takenTimes = new Set(
-    bookings.filter((b) => b.date === safeDate).map((b) => b.time),
-  );
+  const takenTimes = await getStorage().getTakenTimes(safeDate, allSlots);
 
   // If date is today in Chicago, filter out past time slots
   const todayStr = getChicagoTodayStr();
@@ -230,14 +304,14 @@ export interface CreateBookingInput {
   language?: LangCode;
 }
 
-export function createBooking(input: CreateBookingInput): {
+export async function createBooking(input: CreateBookingInput): Promise<{
   ok: true;
   booking: BookingRecord;
 } | {
   ok: false;
   errorCode: 'INVALID_INPUT' | 'SLOT_UNAVAILABLE' | 'INVALID_DATE';
   message: string;
-} {
+}> {
   const { serviceId, date, time, clientName, clientPhone, language = 'ky' } = input;
 
   if (!SERVICES[serviceId]) {
@@ -252,14 +326,14 @@ export function createBooking(input: CreateBookingInput): {
     return { ok: false, errorCode: 'INVALID_INPUT', message: 'Please provide valid name and phone number.' };
   }
 
-  const availability = getDayAvailability(date);
+  const availability = await getDayAvailability(date);
   const matchingSlot = availability.slots.find((s) => s.time === time);
   if (!matchingSlot || !matchingSlot.available) {
     return { ok: false, errorCode: 'SLOT_UNAVAILABLE', message: 'Selected time slot is unavailable.' };
   }
 
-  const bookings = loadBookings();
-  const numericSuffix = 1050 + bookings.length;
+  const store = getStorage();
+  const numericSuffix = 1050 + (await store.nextSequence());
   const record: BookingRecord = {
     id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     referenceCode: `KC-${numericSuffix}`,
@@ -273,7 +347,9 @@ export function createBooking(input: CreateBookingInput): {
     createdAt: new Date().toISOString(),
   };
 
-  saveBookings([...bookings, record]);
+  if (!(await store.claimSlot(record))) {
+    return { ok: false, errorCode: 'SLOT_UNAVAILABLE', message: 'Selected time slot is unavailable.' };
+  }
   return { ok: true, booking: record };
 }
 
