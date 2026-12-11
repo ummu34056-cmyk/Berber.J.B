@@ -160,6 +160,8 @@ interface BookingStorage {
   /** Overwrite an existing slot (only if it still exists). */
   updateSlot(record: BookingRecord, ttlSeconds: number): Promise<boolean>;
   releaseSlot(date: string, time: string): Promise<void>;
+  /** Set a flag once; returns false if it was already set (used to avoid duplicate e-mails). */
+  setOnce(key: string, ttlSeconds: number): Promise<boolean>;
   nextSequence(): Promise<number>;
 }
 
@@ -234,6 +236,10 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
     async releaseSlot(date, time) {
       await command<number>(['DEL', slotKey(date, time)]);
     },
+    async setOnce(key, ttlSeconds) {
+      const result = await command<string | null>(['SET', `${KEY_PREFIX}:once:${key}`, '1', 'NX', 'EX', ttlSeconds]);
+      return result === 'OK';
+    },
     async nextSequence() {
       return command<number>(['INCR', `${KEY_PREFIX}:refseq`]);
     },
@@ -249,6 +255,7 @@ function createMemoryStorage(): BookingStorage {
     });
   }
   let sequence = slots.size;
+  const onceFlags = new Set<string>();
   const live = (key: string) => {
     const entry = slots.get(key);
     if (entry && entry.expiresAt <= Date.now()) {
@@ -279,6 +286,11 @@ function createMemoryStorage(): BookingStorage {
     },
     async releaseSlot(date, time) {
       slots.delete(slotKey(date, time));
+    },
+    async setOnce(key) {
+      if (onceFlags.has(key)) return false;
+      onceFlags.add(key);
+      return true;
     },
     async nextSequence() {
       sequence += 1;
@@ -448,6 +460,11 @@ export async function markBookingPaid(
 export async function releasePendingBooking(record: BookingRecord): Promise<void> {
   if (record.paymentStatus !== 'pending') return;
   await getStorage().releaseSlot(record.date, record.time);
+}
+
+/** True the first time it is called for a key (within the TTL), false afterwards. */
+export async function runOnce(key: string, ttlSeconds = SLOT_TTL_SECONDS): Promise<boolean> {
+  return getStorage().setOnce(key, ttlSeconds);
 }
 
 export function getTodayChicagoDate(): string {

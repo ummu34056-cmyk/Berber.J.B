@@ -11,6 +11,8 @@ export interface CheckoutSession {
   payment_status: 'paid' | 'unpaid' | 'no_payment_required';
   client_reference_id: string | null;
   metadata: Record<string, string>;
+  customer_email?: string | null;
+  customer_details?: { email?: string | null; name?: string | null } | null;
 }
 
 function getSecretKey(): string | null {

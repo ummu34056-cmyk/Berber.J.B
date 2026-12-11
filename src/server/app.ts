@@ -16,6 +16,7 @@ import {
   getStorageKind,
   markBookingPaid,
   releasePendingBooking,
+  runOnce,
   type BookingRecord,
   getTodayChicagoDate,
   LangCode,
@@ -24,6 +25,7 @@ import {
   SERVICES,
 } from '../lib/bookingStore.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
+import { isEmailEnabled, sendPaidBookingEmails } from './email.ts';
 import {
   createCheckoutSession,
   expireCheckoutSession,
@@ -273,6 +275,7 @@ export function createApp(): Express {
       city: 'Schaumburg',
       storage: getStorageKind(),
       payments: getStripeMode(),
+      emails: isEmailEnabled() ? 'on' : 'off',
     });
   });
 
@@ -378,6 +381,12 @@ export function createApp(): Express {
       if (!paid) {
         res.status(409).json({ status: 'conflict', error: 'Payment received, but this time was taken meanwhile. Please contact us on WhatsApp.' });
         return;
+      }
+      // Confirmation e-mails (Resend): once per booking, even if this page is opened twice.
+      if (isEmailEnabled() && (await runOnce(`email:${paid.id}`))) {
+        const clientEmail = session.customer_details?.email || session.customer_email || null;
+        const sent = await sendPaidBookingEmails(paid, clientEmail);
+        console.log('Booking e-mails', paid.referenceCode, sent);
       }
       res.json({ status: 'paid', booking: bookingView(paid, lang) });
     } catch (err) {
