@@ -292,7 +292,7 @@ export function createApp(): Express {
 
   // Create online booking endpoint
   app.post('/api/bookings', async (req, res) => {
-    const { serviceId, date, time, clientName, clientPhone, language } = req.body ?? {};
+    const { serviceId, date, time, clientName, clientPhone, language, payOnline } = req.body ?? {};
     if (
       typeof serviceId !== 'string' ||
       typeof date !== 'string' ||
@@ -316,7 +316,8 @@ export function createApp(): Express {
         clientName,
         clientPhone,
         language: lang,
-        holdForPayment: isStripeEnabled(),
+        // Online payment only when Stripe is configured and the client chose it.
+        holdForPayment: isStripeEnabled() && payOnline === true,
       });
     } catch (err) {
       console.error('Booking error:', err);

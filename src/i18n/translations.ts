@@ -117,6 +117,7 @@ export interface TranslationBundle {
     todayTag: string;
     tomorrowTag: string;
     payBtn: string;
+    payAtShopBtn: string;
     redirectingToPayment: string;
     paymentChecking: string;
     paymentPaid: string;
@@ -328,7 +329,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'WhatsAppка жөнөтүү',
       todayTag: 'Бүгүн',
       tomorrowTag: 'Эртең',
-      payBtn: 'Жазылуу жана төлөө',
+      payBtn: 'Онлайн төлөө',
+      payAtShopBtn: 'Жазылуу, салондо төлөө',
       redirectingToPayment: 'Төлөм бетине өтүүдө...',
       paymentChecking: 'Төлөм текшерилүүдө...',
       paymentPaid: 'Онлайн төлөндү',
@@ -580,7 +582,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'Отправить в WhatsApp',
       todayTag: 'Сегодня',
       tomorrowTag: 'Завтра',
-      payBtn: 'Записаться и оплатить',
+      payBtn: 'Оплатить онлайн',
+      payAtShopBtn: 'Записаться, оплата в салоне',
       redirectingToPayment: 'Переходим к оплате...',
       paymentChecking: 'Проверяем оплату...',
       paymentPaid: 'Оплачено онлайн',
@@ -832,7 +835,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'Send to WhatsApp',
       todayTag: 'Today',
       tomorrowTag: 'Tomorrow',
-      payBtn: 'Book & pay',
+      payBtn: 'Pay online',
+      payAtShopBtn: 'Book, pay at the shop',
       redirectingToPayment: 'Redirecting to payment...',
       paymentChecking: 'Checking your payment...',
       paymentPaid: 'Paid online',

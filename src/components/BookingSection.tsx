@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, MessageCircle, Scissors, User, Phone } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, CreditCard, MessageCircle, Scissors, User, Phone } from 'lucide-react';
 import { SERVICE_IDS, SERVICES, type DayAvailability, type LangCode, type ServiceId } from '../lib/bookingStore';
 import { STUDIO_INFO, type TranslationBundle } from '../i18n/translations';
 
@@ -76,6 +76,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [clientName, setClientName] = useState<string>('');
   const [clientPhone, setClientPhone] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitMode, setSubmitMode] = useState<'online' | 'shop'>('online');
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBookingView | null>(null);
   const [paymentsMode, setPaymentsMode] = useState<'off' | 'test' | 'live'>('off');
@@ -180,8 +181,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     };
   }, [selectedDate, refreshTrigger, slotsReload, t.booking.noSlots]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent, payOnline = paymentsMode !== 'off') => {
     e.preventDefault();
+    setSubmitMode(payOnline ? 'online' : 'shop');
     setFormError(null);
     setPaymentNotice(null);
 
@@ -203,6 +205,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           clientName: clientName.trim(),
           clientPhone: clientPhone.trim(),
           language: lang,
+          payOnline,
         }),
       });
       const data = await res.json();
@@ -326,7 +329,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+            <form onSubmit={(e) => handleSubmit(e)} className="space-y-8" noValidate>
               {/* Step 1: Service */}
               <div>
                 <h3 className="text-sm font-semibold text-[#FCE7A2] mb-3 flex items-center gap-2">
@@ -549,19 +552,36 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </span>
                   {selectedTime ? ` · ${selectedDate} ${selectedTime}` : ''}
                 </div>
-                <button
-                  type="submit"
-                  disabled={submitting || !selectedTime}
-                  className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
-                >
-                  {submitting
-                    ? paymentsMode !== 'off'
-                      ? t.booking.redirectingToPayment
-                      : t.booking.submittingBtn
-                    : paymentsMode !== 'off'
-                      ? `${t.booking.payBtn} · $${SERVICES[selectedService].price}`
-                      : t.booking.confirmBtn}
-                </button>
+                {paymentsMode !== 'off' ? (
+                  <div className="flex flex-col-reverse sm:flex-row gap-3 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={(e) => handleSubmit(e, false)}
+                      disabled={submitting || !selectedTime}
+                      className="px-6 py-3.5 rounded-md text-sm font-semibold btn-gold-outline whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                    >
+                      {submitting && submitMode === 'shop' ? t.booking.submittingBtn : t.booking.payAtShopBtn}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting || !selectedTime}
+                      className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      {submitting && submitMode === 'online'
+                        ? t.booking.redirectingToPayment
+                        : `${t.booking.payBtn} · $${SERVICES[selectedService].price}`}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting || !selectedTime}
+                    className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                  >
+                    {submitting ? t.booking.submittingBtn : t.booking.confirmBtn}
+                  </button>
+                )}
               </div>
             </form>
           )}
