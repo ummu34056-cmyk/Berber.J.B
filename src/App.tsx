@@ -162,10 +162,10 @@ export default function App() {
 
   const whatsappDirectHref = `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(
     lang === 'ky'
-      ? 'Саламатсызбы! КАЙЧЫ барбершопуна жазылгым келет.'
+      ? 'Саламатсызбы! 996 Barbershop барбершопуна жазылгым келет.'
       : lang === 'ru'
-        ? 'Здравствуйте! Хочу записаться в барбершоп КАЙЧЫ.'
-        : 'Hello! I would like to book an appointment at КАЙЧЫ Barbershop.',
+        ? 'Здравствуйте! Хочу записаться в 996 Barbershop.'
+        : 'Hello! I would like to book an appointment at 996 Barbershop.',
   )}`;
 
   const heroDateFormatted = formatShortHeroDate(heroSlotsState.date, lang);
@@ -212,9 +212,9 @@ export default function App() {
             <div className="absolute inset-0 z-0">
               <ResilientImage
                 src={HERO_IMAGE}
-                alt="КАЙЧЫ Luxury Barbershop Schaumburg Interior"
+                alt="996 Barbershop Schaumburg interior"
                 className="w-full h-full object-cover object-center"
-                fallbackTitle="КАЙЧЫ SCHAUMBURG"
+                fallbackTitle="996 BARBERSHOP"
               />
               <div
                 className="absolute inset-0 bg-gradient-to-r from-[#0B0907]/95 via-[#0B0907]/82 to-[#0B0907]/68"
@@ -492,7 +492,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* 4. DEDICATED MASTER КАЙЧЫ SECTION */}
+          {/* 4. MASTER BARBER SECTION */}
           <section
             id="master"
             className="py-20 sm:py-28 border-t border-white/10 bg-[#0B0907]"
@@ -510,9 +510,9 @@ export default function App() {
                   <div className="relative h-full min-h-[420px] sm:min-h-[540px] rounded-2xl overflow-hidden border border-[#D4A94A]/35 bg-[#120F0B]">
                     <ResilientImage
                       src={MASTER_IMAGE}
-                      alt="Master Barber Кайчы in Schaumburg"
+                      alt="Master barber at 996 Barbershop, Schaumburg"
                       className="w-full h-full lg:h-full object-cover object-top"
-                      fallbackTitle="MASTER КАЙЧЫ"
+                      fallbackTitle="996 BARBERSHOP"
                     />
                     <div
                       className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B0907] via-[#0B0907]/65 to-transparent"
@@ -872,7 +872,7 @@ export default function App() {
             </div>
 
             <div className="text-xs text-[#A59A8A] font-mono tabular-nums">
-              © {new Date().getFullYear()} КАЙЧЫ. {t.footer.rights}
+              © {new Date().getFullYear()} 996 Barbershop. {t.footer.rights}
             </div>
           </div>
         </footer>

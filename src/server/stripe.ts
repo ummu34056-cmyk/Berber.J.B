@@ -65,7 +65,7 @@ export async function createCheckoutSession(
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(Math.round(booking.price * 100)),
-    'line_items[0][price_data][product_data][name]': `КАЙЧЫ — ${serviceName}`,
+    'line_items[0][price_data][product_data][name]': `996 Barbershop — ${serviceName}`,
     'line_items[0][price_data][product_data][description]': `${booking.date} ${booking.time} · ${booking.referenceCode}`,
     success_url: back('success'),
     cancel_url: back('cancel'),

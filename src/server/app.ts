@@ -51,7 +51,7 @@ function getGeminiClient(): GoogleGenAI | null {
 const getAvailabilityDeclaration: FunctionDeclaration = {
   name: 'get_available_slots',
   description:
-    'Check real-time available appointment times for Master Кайчы on a specific date (Schaumburg, IL; Chicago time zone).',
+    'Check real-time available appointment times at 996 Barbershop on a specific date (Schaumburg, IL; Chicago time zone).',
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -67,7 +67,7 @@ const getAvailabilityDeclaration: FunctionDeclaration = {
 const bookAppointmentDeclaration: FunctionDeclaration = {
   name: 'book_appointment',
   description:
-    'Book a confirmed haircut appointment with Master Кайчы once the client has explicitly chosen a service, date, time, full name, and phone number.',
+    'Book a confirmed appointment at 996 Barbershop once the client has explicitly chosen a service, date, time, full name, and phone number.',
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -107,15 +107,15 @@ async function buildSystemInstruction(uiLanguage: LangCode): Promise<string> {
   const todayOpen = todayAvail.slots.filter((s) => s.available).map((s) => s.time);
   const tomorrowOpen = tomorrowAvail.slots.filter((s) => s.available).map((s) => s.time);
 
-  return `You are the official Luxury AI Concierge for КАЙЧЫ — Premium Barbershop in Schaumburg, IL.
+  return `You are the official Luxury AI Concierge for 996 Barbershop — Premium Barbershop in Schaumburg, IL.
 
 STUDIO FACTS (ABSOLUTE TRUTH — NEVER CONTRADICT):
-- Brand: КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП (КАЙЧЫ — Premium Barbershop)
+- Brand: 996 Barbershop — ПРЕМИУМ БАРБЕРШОП (996 — Premium Barbershop)
 - Slogan: Kyrgyz: «Сиздин стилиңиз — биздин чеберчилик!» | Russian: «Ваш стиль — наше мастерство!» | English: "Your Style — Our Craft!"
 - Location: 416 W Higgins Rd, Schaumburg, IL 60195
 - Phone & WhatsApp: +1 (312) 909-3646 (WhatsApp link: https://wa.me/13129093646)
 - Instagram: @barber.amerika
-- Master Barber: ONLY ONE master barber works at this studio — Master Кайчы (10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men).
+- Master Barber: ONLY ONE master barber works at this studio (do not invent a name for him; 10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men).
 - Services & Prices:
 ${SERVICE_IDS.map((id, i) => `  ${i + 1}. ${SERVICES[id].names.en} (${SERVICES[id].names.ky} / ${SERVICES[id].names.ru}): $${SERVICES[id].price} [serviceId: ${id}]`).join('\n')}
 - Working Hours:
@@ -269,7 +269,7 @@ export function createApp(): Express {
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      studio: 'КАЙЧЫ',
+      studio: '996 Barbershop',
       city: 'Schaumburg',
       storage: getStorageKind(),
       payments: getStripeMode(),

@@ -174,7 +174,7 @@ export interface TranslationBundle {
 }
 
 export const STUDIO_INFO = {
-  brand: 'КАЙЧЫ',
+  brand: '996 Barbershop',
   phoneDisplay: '+1 (312) 909-3646',
   phoneHref: 'tel:+13129093646',
   whatsappUrl: 'https://wa.me/13129093646',
@@ -195,10 +195,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Байланыш',
       bookCta: 'Жазылуу',
     },
-    promoBanner: 'Шаумбургдагы премиум барбершоп · Мастер Кайчыга онлайн жазылуу →',
+    promoBanner: 'Шаумбургдагы премиум барбершоп · Онлайн жазылуу →',
     hero: {
       locationLine: 'Шаумбург, Иллинойс',
-      headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
+      headline: '996 — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Сиздин стилиңиз — биздин чеберчилик!»',
       subtitle: 'Шаумбургдагы эркектер жана балдар үчүн премиум чач кыркуу кызматы. Өзүңүзгө бөлгөн убакыт, ысык сүлгү жана өз ишин билген мастер.',
       primaryCta: 'Жазылуу',
@@ -234,7 +234,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'Биз жөнүндө',
       title: 'Ар бир деталда тактык жана люкс мамиле',
       description:
-        'КАЙЧЫ — Шаумбургда жайгашкан жеке премиум барбершоп. Мастер Кайчы ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
+        '996 Barbershop — Шаумбургда жайгашкан жеке премиум барбершоп. Мастерибиз ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
       pillars: [
         {
           value: '10+',
@@ -254,7 +254,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Жеке мамиле',
-          detail: 'Шашылышсыз, тынч атмосферада толук көңүл буруу — мастер Кайчы.',
+          detail: 'Шашылышсыз, тынч атмосферада ар бир кардарга толук көңүл буруу.',
         },
       ],
     },
@@ -268,9 +268,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Башкы мастер',
-      name: 'Кайчы',
+      name: '996 Barbershop',
       role: 'Негиздөөчү жана жалгыз мастер · Шаумбург',
-      bio: 'КАЙЧЫ студиясында сизди бир гана тажрыйбалуу чебер — мастер Кайчы кабыл алат. 10 жылдан ашык эл аралык тажрыйба, миңдеген ыраазы кардарлар жана ар бир чач кыркууга болгон терең жоопкерчилик.',
+      bio: '996 Barbershop студиясында сизди тажрыйбалуу чебер кабыл алат. 10 жылдан ашык эл аралык тажрыйба, миңдеген ыраазы кардарлар жана ар бир чач кыркууга болгон терең жоопкерчилик.',
       highlights: [
         {
           title: '10 жылдык тажрыйба',
@@ -289,7 +289,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Тынч VIP атмосфера, тазалык жана кардардын убактысын сыйлоо.',
         },
       ],
-      cta: 'Кайчыга жазылуу',
+      cta: 'Мастерге жазылуу',
     },
     hours: {
       kicker: 'Иш убактысы жана дарек',
@@ -322,7 +322,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'Күндүзгү график: 10:00–19:00',
       validationError: 'Атыңызды жана телефон номериңизди туура киргизип, бош убакытты тандаңыз.',
       successTitle: 'Жазылуу ийгиликтүү ырасталды',
-      successSubtitle: 'Мастер Кайчы сизди белгиленген убакытта күтөт.',
+      successSubtitle: 'Мастер сизди белгиленген убакытта күтөт.',
       refLabel: 'Брон номери',
       bookAnother: 'Дагы жазылуу',
       sendWhatsApp: 'WhatsAppка жөнөтүү',
@@ -352,7 +352,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Жапон болот кайчылары менен классикалык чеберчилик',
-          category: 'Мастер Кайчы',
+          category: '996 Barbershop',
         },
         {
           id: 'kids',
@@ -377,21 +377,21 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Логистика компаниясынын директору, Hoffman Estates',
           service: 'Скин фейд · $40',
           quote:
-            'Шаумбургда 4 жылдан бери Кайчыга гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
+            'Шаумбургда 4 жылдан бери ушул жерге гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
         },
         {
           name: 'Daniel Kowalski',
           role: 'Архитектор, Schaumburg',
           service: 'Скин фейд · $40',
           quote:
-            'Бүт шаардан ушундай тынч жана деталдарга көңүл бурган мастер таппай жүргөм. Кайчы менен иштөө деңгээли эң жогору.',
+            'Бүт шаардан ушундай тынч жана деталдарга көңүл бурган мастер таппай жүргөм. Бул жердеги иштин деңгээли эң жогору.',
         },
         {
           name: 'Айбек & Эмир Касымов',
           role: 'Атасы жана 7 жаштагы уулу, Lincoln Park',
           service: 'Эркектер чач кыркуу · $35',
           quote:
-            'Уулум мурун чач алдыргандан коркчу, мастер Кайчынын жумшак мамилесинен кийин өзү суранып келет. Экөөбүз тең бир жерден кырктырабыз.',
+            'Уулум мурун чач алдыргандан коркчу, мастердин жумшак мамилесинен кийин өзү суранып келет. Экөөбүз тең бир жерден кырктырабыз.',
         },
       ],
     },
@@ -412,10 +412,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     chat: {
       launcherLabel: 'AI Консьерж',
-      title: 'КАЙЧЫ AI Консьерж',
+      title: '996 Barbershop AI Консьерж',
       subtitle: 'Кыргызча · Русский · English',
       welcomeMessage:
-        'Саламатсызбы! Мен КАЙЧЫ барбершопунун акылдуу жардамчысымын. Баалар, иш убактысы, бош орундар же жазылуу боюнча суроо бериңиз.',
+        'Саламатсызбы! Мен 996 Barbershop барбершопунун акылдуу жардамчысымын. Баалар, иш убактысы, бош орундар же жазылуу боюнча суроо бериңиз.',
       inputPlaceholder: 'Сурооңузду жазыңыз (мисалы: бүгүн бош убакыт барбы?)...',
       sendBtn: 'Жөнөтүү',
       thinking: 'Жооп даярдалууда...',
@@ -435,7 +435,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'Бардык укуктар корголгон.',
       city: 'Шаумбург, Иллинойс',
-      masterCredit: 'Мастер Кайчы жеке студиясы',
+      masterCredit: 'Премиум барбершоп',
     },
   },
   ru: {
@@ -447,10 +447,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Контакты',
       bookCta: 'Записаться',
     },
-    promoBanner: 'Премиум барбершоп в Шаумбурге · Онлайн-запись к мастеру Кайчы →',
+    promoBanner: 'Премиум барбершоп в Шаумбурге · Онлайн-запись →',
     hero: {
       locationLine: 'Шаумбург, Иллинойс',
-      headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
+      headline: '996 — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Ваш стиль — наше мастерство!»',
       subtitle: 'Премиальные стрижки для мужчин и детей в Шаумбурге. Внимание к каждой детали, горячее полотенце и мастер своего дела.',
       primaryCta: 'Записаться',
@@ -486,7 +486,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'О нас',
       title: 'Безупречность в каждой линии и персональный сервис',
       description:
-        'КАЙЧЫ — авторский барбершоп премиум-класса в Шаумбурге. Мастер Кайчы создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
+        '996 Barbershop — авторский барбершоп премиум-класса в Шаумбурге. Наш мастер создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
       pillars: [
         {
           value: '10+',
@@ -506,7 +506,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Особый подход',
-          detail: 'Внимание к деталям без спешки в приватной атмосфере — мастер Кайчы.',
+          detail: 'Внимание к деталям без спешки в приватной атмосфере.',
         },
       ],
     },
@@ -520,9 +520,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Главный мастер',
-      name: 'Кайчы',
+      name: '996 Barbershop',
       role: 'Основатель и единственный мастер · Шаумбург',
-      bio: 'В студии КАЙЧЫ работает один-единственный мастер — Кайчы. Более 10 лет профессионального опыта, тысячи постоянных клиентов и абсолютная преданность своему делу.',
+      bio: 'В 996 Barbershop вас встречает опытный мастер. Более 10 лет профессионального опыта, тысячи постоянных клиентов и абсолютная преданность своему делу.',
       highlights: [
         {
           title: '10 лет опыта',
@@ -541,7 +541,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Приватный комфорт, пунктуальность и безукоризненная чистота.',
         },
       ],
-      cta: 'Записаться к Кайчы',
+      cta: 'Записаться к мастеру',
     },
     hours: {
       kicker: 'График и адрес',
@@ -574,7 +574,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'График Пн–Сб: 10:00–19:00',
       validationError: 'Пожалуйста, выберите свободное время и введите имя и телефон.',
       successTitle: 'Запись успешно подтверждена',
-      successSubtitle: 'Мастер Кайчы будет ждать вас в выбранное время.',
+      successSubtitle: 'Мастер будет ждать вас в выбранное время.',
       refLabel: 'Код брони',
       bookAnother: 'Новая запись',
       sendWhatsApp: 'Отправить в WhatsApp',
@@ -604,7 +604,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Классическая техника японскими ножницами',
-          category: 'Мастер Кайчы',
+          category: '996 Barbershop',
         },
         {
           id: 'kids',
@@ -629,21 +629,21 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Директор логистической компании, Hoffman Estates',
           service: 'Скин фейд · $40',
           quote:
-            'Хожу только к Кайчы уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
+            'Хожу только сюда уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
         },
         {
           name: 'Daniel Kowalski',
           role: 'Архитектор, Schaumburg',
           service: 'Скин фейд · $40',
           quote:
-            'Долго искал в городе спокойную студию с вниманием к деталям. Работа ножницами у Кайчы — на высшем уровне.',
+            'Долго искал в городе спокойную студию с вниманием к деталям. Работа ножницами здесь — на высшем уровне.',
         },
         {
           name: 'Айбек и Эмир Касымовы',
           role: 'Отец и сын 7 лет, Lincoln Park',
           service: 'Мужская стрижка · $35',
           quote:
-            'Раньше сын боялся стричься, но с Кайчы все прошло спокойно и с улыбкой. Теперь ходим сюда вдвоем.',
+            'Раньше сын боялся стричься, но здесь все прошло спокойно и с улыбкой. Теперь ходим сюда вдвоем.',
         },
       ],
     },
@@ -664,10 +664,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     chat: {
       launcherLabel: 'AI Консьерж',
-      title: 'КАЙЧЫ AI Консьерж',
+      title: '996 Barbershop AI Консьерж',
       subtitle: 'Кыргызча · Русский · English',
       welcomeMessage:
-        'Здравствуйте! Я умный консьерж барбершопа КАЙЧЫ. Подскажу цены, часы работы, свободные окна и помогу записаться.',
+        'Здравствуйте! Я умный консьерж барбершопа 996 Barbershop. Подскажу цены, часы работы, свободные окна и помогу записаться.',
       inputPlaceholder: 'Задайте вопрос (например: есть ли окна сегодня?)...',
       sendBtn: 'Отправить',
       thinking: 'Печатает ответ...',
@@ -687,7 +687,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'Все права защищены.',
       city: 'Шаумбург, Иллинойс',
-      masterCredit: 'Авторская студия мастера Кайчы',
+      masterCredit: 'Премиум барбершоп',
     },
   },
   en: {
@@ -699,10 +699,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Contact',
       bookCta: 'Book Now',
     },
-    promoBanner: 'Schaumburg Luxury Barbershop · Book online with Master Кайчы →',
+    promoBanner: 'Schaumburg Luxury Barbershop · Book online →',
     hero: {
       locationLine: 'Schaumburg, Illinois',
-      headline: 'КАЙЧЫ — PREMIUM BARBERSHOP',
+      headline: '996 — PREMIUM BARBERSHOP',
       slogan: '"Your Style — Our Craft!"',
       subtitle: 'Bespoke luxury haircuts for gentlemen and boys in Schaumburg. Unrushed precision, warm towel finish, and true craft.',
       primaryCta: 'Book Now',
@@ -738,7 +738,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'About Us',
       title: 'Precision craftsmanship and tailored hospitality',
       description:
-        'КАЙЧЫ is a private luxury barbershop in Schaumburg. Master Кайчы delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
+        '996 Barbershop is a private luxury barbershop in Schaumburg. Our master barber delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
       pillars: [
         {
           value: '10+',
@@ -758,7 +758,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '1 : 1',
           label: 'Personal Care',
-          detail: 'Unrushed one-on-one sessions led exclusively by Master Кайчы.',
+          detail: 'Unrushed one-on-one sessions with your master barber.',
         },
       ],
     },
@@ -772,9 +772,9 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     master: {
       kicker: 'Master Barber',
-      name: 'Кайчы',
+      name: '996 Barbershop',
       role: 'Founder & Sole Master Barber · Schaumburg',
-      bio: 'At КАЙЧЫ, you are always in the hands of one dedicated master—Кайчы himself. With over 10 years of experience and 5,000+ regular clients, every haircut receives undivided mastery.',
+      bio: 'At 996 Barbershop, you are always in the hands of a dedicated master barber. With over 10 years of experience and 5,000+ regular clients, every haircut receives undivided mastery.',
       highlights: [
         {
           title: '10 Years of Experience',
@@ -793,7 +793,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           detail: 'Private luxury studio atmosphere with strict punctuality and hygiene.',
         },
       ],
-      cta: 'Book with Кайчы',
+      cta: 'Book with the master',
     },
     hours: {
       kicker: 'Hours & Location',
@@ -826,7 +826,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       weekdayNote: 'Mon–Sat hours: 10:00–19:00',
       validationError: 'Please select an available time slot and enter your name and phone number.',
       successTitle: 'Appointment Confirmed',
-      successSubtitle: 'Master Кайчы looks forward to welcoming you.',
+      successSubtitle: 'Your master barber looks forward to welcoming you.',
       refLabel: 'Confirmation Code',
       bookAnother: 'Book Another Visit',
       sendWhatsApp: 'Send to WhatsApp',
@@ -856,7 +856,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'scissor',
           title: 'Precision Scissor Work',
           caption: 'Hand-crafted silhouette with Japanese steel shears',
-          category: 'Master Кайчы',
+          category: '996 Barbershop',
         },
         {
           id: 'kids',
@@ -881,27 +881,27 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           role: 'Logistics Director, Hoffman Estates',
           service: 'Skin Fade · $40',
           quote:
-            'I have been coming exclusively to Кайчы in Schaumburg for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
+            'I have been coming exclusively here in Schaumburg for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
         },
         {
           name: 'Daniel Kowalski',
           role: 'Principal Architect, Schaumburg',
           service: 'Skin Fade · $40',
           quote:
-            'It is rare to find a calm, private studio where every millimeter matters. Кайчы’s scissor-over-comb work is unmatched in Schaumburg.',
+            'It is rare to find a calm, private studio where every millimeter matters. The scissor-over-comb work here is unmatched in Schaumburg.',
         },
         {
           name: 'Aibek & Emir Kasymov',
           role: 'Father & 7-Year-Old Son, Lincoln Park',
           service: 'Haircut (men) · $35',
           quote:
-            'My son used to dread haircuts, but Кайчы’s patience changed everything. Now we book our appointments together every month.',
+            'My son used to dread haircuts, but the master’s patience changed everything. Now we book our appointments together every month.',
         },
       ],
     },
     contact: {
       kicker: 'Contact',
-      title: 'Connect with КАЙЧЫ',
+      title: 'Connect with 996 Barbershop',
       subtitle: 'Reach out directly on Instagram, WhatsApp, phone, or get directions in Schaumburg.',
       instagramBtn: 'Instagram',
       instagramHandle: '@barber.amerika',
@@ -916,10 +916,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     chat: {
       launcherLabel: 'AI Concierge',
-      title: 'КАЙЧЫ AI Concierge',
+      title: '996 Barbershop AI Concierge',
       subtitle: 'Kyrgyz · Russian · English',
       welcomeMessage:
-        'Welcome to КАЙЧЫ Schaumburg! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
+        'Welcome to 996 Barbershop Schaumburg! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
       inputPlaceholder: 'Ask anything (e.g., Any free slots today?)...',
       sendBtn: 'Send',
       thinking: 'Preparing reply...',
@@ -939,7 +939,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     footer: {
       rights: 'All rights reserved.',
       city: 'Schaumburg, Illinois',
-      masterCredit: 'Private Studio of Master Кайчы',
+      masterCredit: 'Premium Barbershop',
     },
   },
 };

@@ -35,7 +35,7 @@ const INTENT_PATTERNS: Record<Intent, RegExp> = {
   booking: /(жазыл|запис|бронь|заброн|book|appointment|reserve|schedule)/i,
   address: /(дарек|кайда|жайгаш|адрес|где |где\?|где$|наход|карта|address|where|location|map|direction)/i,
   contact: /(whatsapp|ватсап|вотсап|телефон|номер|байланыш|звон|связ|instagram|инстаграм|phone|call|contact|number)/i,
-  master: /(мастер|чебер|кайчы|барбер|опыт|тажрыйба|master|barber|experience|who)/i,
+  master: /(мастер|чебер|барбер|опыт|тажрыйба|master|barber|experience|who)/i,
 };
 
 const KYRGYZ_HINT = /[үөң]|\b(салам|канча|бар(бы)?|кандай|кайда|бүгүн|бугун|эртең|эртен|жазыл|рахмат|барбы|убакыт|баа)/i;
@@ -108,9 +108,9 @@ function priceList(lang: LangCode): string {
 
 const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>> = {
   greeting: {
-    ky: 'Саламатсызбы! КАЙЧЫ барбершопуна кош келиңиз. Баалар, иш убактысы, бош убакыт же дарек боюнча суроо бериңиз.',
-    ru: 'Здравствуйте! Добро пожаловать в КАЙЧЫ. Спросите о ценах, графике работы, свободном времени или адресе.',
-    en: 'Hello! Welcome to КАЙЧЫ. Ask me about prices, working hours, open times or our address.',
+    ky: 'Саламатсызбы! 996 Barbershop барбершопуна кош келиңиз. Баалар, иш убактысы, бош убакыт же дарек боюнча суроо бериңиз.',
+    ru: 'Здравствуйте! Добро пожаловать в 996 Barbershop. Спросите о ценах, графике работы, свободном времени или адресе.',
+    en: 'Hello! Welcome to 996 Barbershop. Ask me about prices, working hours, open times or our address.',
   },
   thanks: {
     ky: 'Рахмат сизге! Күтүп калабыз. Суроолоруңуз болсо, жазыңыз.',
@@ -146,9 +146,9 @@ ${priceList('en')}`,
     en: `Contacts:\n• Phone / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**`,
   },
   master: {
-    ky: 'Студияда бир мастер иштейт — **Мастер Кайчы**: 10 жылдан ашык тажрыйба, 5 000+ туруктуу кардар. Эркектер үчүн чач кыркуу жана сакал.',
-    ru: 'В студии работает один мастер — **Мастер Кайчы**: более 10 лет опыта, 5 000+ постоянных клиентов. Мужские стрижки и уход за бородой.',
-    en: 'One master works at the studio — **Master Кайчы**: 10+ years of experience, 5,000+ regular clients. Men\'s haircuts and beard grooming.',
+    ky: 'Студияда тажрыйбалуу мастер иштейт: **10 жылдан ашык тажрыйба**, 5 000+ туруктуу кардар. Эркектер үчүн чач кыркуу жана сакал.',
+    ru: 'В студии работает опытный мастер: **более 10 лет опыта**, 5 000+ постоянных клиентов. Мужские стрижки и уход за бородой.',
+    en: 'An experienced master barber works at the studio: **10+ years of experience**, 5,000+ regular clients. Men\'s haircuts and beard grooming.',
   },
 };
 

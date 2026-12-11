@@ -63,7 +63,7 @@ export const GoogleMapEmbed: React.FC<GoogleMapEmbedProps> = ({
 
       <div className="w-full h-[240px] min-h-[240px] flex-1 bg-[#080808]">
         <iframe
-          title="КАЙЧЫ Barbershop Schaumburg Map"
+          title="996 Barbershop Schaumburg map"
           src={embedSrc}
           width="100%"
           height="100%"

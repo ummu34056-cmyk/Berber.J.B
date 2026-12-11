@@ -1,6 +1,6 @@
 {
-  "name": "J.BAATYR — Premium Barbershop Schaumburg",
-  "description": "Premium men's barbershop in Schaumburg, IL led by Master J.Baatyr. Bespoke haircuts, online booking, and trilingual AI concierge.",
+  "name": "996 Barbershop — Premium Barbershop Schaumburg",
+  "description": "Premium men's barbershop in Schaumburg, IL. Bespoke haircuts, online booking, and trilingual AI concierge.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

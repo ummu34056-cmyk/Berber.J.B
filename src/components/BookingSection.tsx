@@ -239,7 +239,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const whatsappBookingHref = useMemo(() => {
     if (!confirmed) return STUDIO_INFO.whatsappUrl;
-    const text = `КАЙЧЫ Booking (${confirmed.referenceCode}): ${confirmed.serviceName} ($${confirmed.price}) — ${confirmed.date} at ${confirmed.time}. Client: ${confirmed.clientName}`;
+    const text = `996 Barbershop booking (${confirmed.referenceCode}): ${confirmed.serviceName} ($${confirmed.price}) — ${confirmed.date} at ${confirmed.time}. Client: ${confirmed.clientName}`;
     return `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(text)}`;
   }, [confirmed]);
 
@@ -296,7 +296,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#E8C56E]/75">{t.master.kicker}: {t.master.name}</span>
+                  <span className="text-[#E8C56E]/75">{STUDIO_INFO.brand}</span>
                   <span className="font-mono text-[#FCE7A2] tabular-nums">
                     {confirmed.date} · {confirmed.time}
                   </span>
