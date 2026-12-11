@@ -5,13 +5,15 @@
 import {
   getDayAvailability,
   getTodayChicagoDate,
+  SERVICE_IDS,
+  SERVICES,
   type LangCode,
 } from '../lib/bookingStore.ts';
 
 const PHONE = '+1 (312) 909-3646';
 const WHATSAPP = 'https://wa.me/13129093646';
 const INSTAGRAM = '@barber.amerika';
-const ADDRESS = '418 N State St, River North, Chicago, IL 60654';
+const ADDRESS = '416 W Higgins Rd, Schaumburg, IL 60195';
 
 type Intent =
   | 'greeting'
@@ -27,7 +29,7 @@ type Intent =
 const INTENT_PATTERNS: Record<Intent, RegExp> = {
   greeting: /\b(салам|саламатсыз|ассалам|привет|здравств|добрый|hello|hi|hey|good (morning|afternoon|evening))/i,
   thanks: /(рахмат|ыракмат|спасибо|благодар|thank)/i,
-  price: /(баа|(?<!саат )канча|сом\b|доллар|(?<!во )сколько|цен|стоим|прайс|\$|price|cost|how much|fee)/i,
+  price: /(баа|прайс|фейд|сакал|борода|бород|бритьё|бритье|воск|чистка|окантовк|beard|fade|wax|shave|line ?up|facial|face clean|(?<!саат )канча|сом\b|доллар|(?<!во )сколько|цен|стоим|прайс|\$|price|cost|how much|fee)/i,
   hours: /(иш убакт|график|режим|саат канча|качан ачыл|качан жабыл|часы работ|во сколько|открыт|закрыв|работаете|hours|open(ing)? hours|when (do you )?(open|close))/i,
   availability: /(бош|бүгүн|бугун|эртең|эртен|свобод|сегодня|завтра|окно|free|available|availability|open (time|slot)|slot|today|tomorrow)/i,
   booking: /(жазыл|запис|бронь|заброн|book|appointment|reserve|schedule)/i,
@@ -100,6 +102,10 @@ async function availabilityText(lang: LangCode, message: string, withHint: boole
   return { text, slots: open.length ? { date: shownDate, times: open.slice(0, 6) } : null };
 }
 
+function priceList(lang: LangCode): string {
+  return SERVICE_IDS.map((id) => `• **${SERVICES[id].names[lang]} — $${SERVICES[id].price}**`).join('\n');
+}
+
 const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>> = {
   greeting: {
     ky: 'Саламатсызбы! КАЙЧЫ барбершопуна кош келиңиз. Баалар, иш убактысы, бош убакыт же дарек боюнча суроо бериңиз.',
@@ -112,14 +118,17 @@ const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>>
     en: 'Thank you! We look forward to seeing you. Ask anytime.',
   },
   price: {
-    ky: 'Баалар:\n• **Чоңдорго чач кыркуу — $50**\n• **Балдарга чач кыркуу — $30**',
-    ru: 'Цены:\n• **Мужская стрижка — $50**\n• **Детская стрижка — $30**',
-    en: 'Prices:\n• **Adult haircut — $50**\n• **Kids haircut — $30**',
+    ky: `Баалар:
+${priceList('ky')}`,
+    ru: `Цены:
+${priceList('ru')}`,
+    en: `Prices:
+${priceList('en')}`,
   },
   hours: {
-    ky: 'Иш убактысы:\n• **Дүйшөмбү – Ишемби: 09:00 – 20:00**\n• **Жекшемби: 10:00 – 18:00**',
-    ru: 'График работы:\n• **Понедельник – Суббота: 09:00 – 20:00**\n• **Воскресенье: 10:00 – 18:00**',
-    en: 'Working hours:\n• **Monday – Saturday: 09:00 – 20:00**\n• **Sunday: 10:00 – 18:00**',
+    ky: 'Иш убактысы:\n• **Дүйшөмбү – Ишемби: 10:00 – 19:00**\n• **Жекшемби: 10:00 – 17:00**',
+    ru: 'График работы:\n• **Понедельник – Суббота: 10:00 – 19:00**\n• **Воскресенье: 10:00 – 17:00**',
+    en: 'Working hours:\n• **Monday – Saturday: 10:00 – 19:00**\n• **Sunday: 10:00 – 17:00**',
   },
   booking: {
     ky: 'Жазылуу абдан оңой: төмөндөгү **«Жазылуу формасын ачуу»** баскычын басып, кызматты, күндү жана убакытты тандаңыз. Же WhatsApp аркылуу жазыңыз: ' + WHATSAPP,
@@ -137,9 +146,9 @@ const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>>
     en: `Contacts:\n• Phone / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**`,
   },
   master: {
-    ky: 'Студияда бир мастер иштейт — **Мастер Кайчы**: 10 жылдан ашык тажрыйба, 5 000+ туруктуу кардар. Эркектер жана балдар үчүн чач кыркуу.',
-    ru: 'В студии работает один мастер — **Мастер Кайчы**: более 10 лет опыта, 5 000+ постоянных клиентов. Стрижки для мужчин и детей.',
-    en: 'One master works at the studio — **Master Кайчы**: 10+ years of experience, 5,000+ regular clients. Haircuts for men and boys.',
+    ky: 'Студияда бир мастер иштейт — **Мастер Кайчы**: 10 жылдан ашык тажрыйба, 5 000+ туруктуу кардар. Эркектер үчүн чач кыркуу жана сакал.',
+    ru: 'В студии работает один мастер — **Мастер Кайчы**: более 10 лет опыта, 5 000+ постоянных клиентов. Мужские стрижки и уход за бородой.',
+    en: 'One master works at the studio — **Master Кайчы**: 10+ years of experience, 5,000+ regular clients. Men\'s haircuts and beard grooming.',
   },
 };
 

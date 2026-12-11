@@ -20,13 +20,13 @@ export const GoogleMapEmbed: React.FC<GoogleMapEmbedProps> = ({
   const embedSrc = apiKey
     ? `https://www.google.com/maps/embed/v1/place?${new URLSearchParams({
         key: apiKey,
-        q: '418 N State St, Chicago, IL 60654',
+        q: '416 W Higgins Rd, Schaumburg, IL 60195',
         zoom: '15',
         language: mapLang,
         region: 'US',
       }).toString()}`
     : `https://maps.google.com/maps?${new URLSearchParams({
-        q: '418 N State St, Chicago, IL 60654',
+        q: '416 W Higgins Rd, Schaumburg, IL 60195',
         z: '15',
         hl: mapLang,
         output: 'embed',
@@ -63,7 +63,7 @@ export const GoogleMapEmbed: React.FC<GoogleMapEmbedProps> = ({
 
       <div className="w-full h-[240px] min-h-[240px] flex-1 bg-[#080808]">
         <iframe
-          title="КАЙЧЫ Barbershop Chicago Map"
+          title="КАЙЧЫ Barbershop Schaumburg Map"
           src={embedSrc}
           width="100%"
           height="100%"

@@ -1,10 +1,22 @@
-export type ServiceId = 'kids' | 'adults';
+export const SERVICE_IDS = [
+  'haircut',
+  'skinFade',
+  'haircutBeard',
+  'haircutWashStyling',
+  'beard',
+  'beardShave',
+  'lineUp',
+  'shampooStyling',
+  'wax',
+  'faceCleaning',
+] as const;
+
+export type ServiceId = (typeof SERVICE_IDS)[number];
 export type LangCode = 'ky' | 'ru' | 'en';
 
 export interface ServiceDef {
   id: ServiceId;
   price: number;
-  durationMinutes: number;
   names: Record<LangCode, string>;
 }
 
@@ -35,26 +47,16 @@ export interface DayAvailability {
 }
 
 export const SERVICES: Record<ServiceId, ServiceDef> = {
-  kids: {
-    id: 'kids',
-    price: 30,
-    durationMinutes: 45,
-    names: {
-      ky: 'Балдарга чач кыркуу',
-      ru: 'Детская стрижка',
-      en: 'Kids Haircut',
-    },
-  },
-  adults: {
-    id: 'adults',
-    price: 50,
-    durationMinutes: 60,
-    names: {
-      ky: 'Чоңдорго чач кыркуу',
-      ru: 'Мужская стрижка',
-      en: 'Adult Haircut',
-    },
-  },
+  haircut: { id: 'haircut', price: 35, names: { ky: 'Эркектер чач кыркуу', ru: 'Мужская стрижка', en: 'Haircut (men)' } },
+  skinFade: { id: 'skinFade', price: 40, names: { ky: 'Скин фейд', ru: 'Скин фейд', en: 'Skin Fade' } },
+  haircutBeard: { id: 'haircutBeard', price: 50, names: { ky: 'Чач кыркуу + сакал', ru: 'Стрижка + борода', en: 'Haircut + beard' } },
+  haircutWashStyling: { id: 'haircutWashStyling', price: 40, names: { ky: 'Чач кыркуу + жуу + укладка', ru: 'Стрижка + мытьё + укладка', en: 'Haircut + wash + styling' } },
+  beard: { id: 'beard', price: 20, names: { ky: 'Сакал', ru: 'Борода', en: 'Beard' } },
+  beardShave: { id: 'beardShave', price: 25, names: { ky: 'Сакал алуу', ru: 'Бритьё бороды', en: 'Beard shaving' } },
+  lineUp: { id: 'lineUp', price: 10, names: { ky: 'Контур (лайн ап)', ru: 'Окантовка (лайн ап)', en: 'Line up' } },
+  shampooStyling: { id: 'shampooStyling', price: 10, names: { ky: 'Баш жуу жана укладка', ru: 'Мытьё головы и укладка', en: 'Shampoo & styling' } },
+  wax: { id: 'wax', price: 10, names: { ky: 'Воск', ru: 'Воск', en: 'Wax' } },
+  faceCleaning: { id: 'faceCleaning', price: 25, names: { ky: 'Бетти тазалоо', ru: 'Чистка лица', en: 'Face cleaning' } },
 };
 
 function buildHalfHourSlots(startHour: number, endHour: number): string[] {
@@ -66,8 +68,9 @@ function buildHalfHourSlots(startHour: number, endHour: number): string[] {
   return list;
 }
 
-const MON_SAT_SLOTS = buildHalfHourSlots(9, 20);
-const SUNDAY_SLOTS = buildHalfHourSlots(10, 18);
+// Mon–Sat 10:00–19:00, Sun 10:00–17:00 (last start 30 minutes before closing).
+const MON_SAT_SLOTS = buildHalfHourSlots(10, 19);
+const SUNDAY_SLOTS = buildHalfHourSlots(10, 17);
 
 function getChicagoTodayStr(): string {
   const now = new Date();
@@ -93,8 +96,8 @@ function createInitialBookings(): BookingRecord[] {
     {
       id: 'seed-1',
       referenceCode: 'KC-1042',
-      serviceId: 'adults',
-      price: 50,
+      serviceId: 'haircut',
+      price: 35,
       date: today,
       time: '11:00',
       clientName: 'Timur A.',
@@ -105,8 +108,8 @@ function createInitialBookings(): BookingRecord[] {
     {
       id: 'seed-2',
       referenceCode: 'KC-1043',
-      serviceId: 'kids',
-      price: 30,
+      serviceId: 'skinFade',
+      price: 40,
       date: today,
       time: '15:00',
       clientName: 'David K.',
@@ -117,8 +120,8 @@ function createInitialBookings(): BookingRecord[] {
     {
       id: 'seed-3',
       referenceCode: 'KC-1044',
-      serviceId: 'adults',
-      price: 50,
+      serviceId: 'haircut',
+      price: 35,
       date: tomorrow,
       time: '13:00',
       clientName: 'Alexei M.',
@@ -255,7 +258,7 @@ export async function getDayAvailability(dateStr: string): Promise<DayAvailabili
   const dayOfWeek = d.getUTCDay();
   const isSunday = dayOfWeek === 0;
   const allSlots = isSunday ? SUNDAY_SLOTS : MON_SAT_SLOTS;
-  const hoursLabel = isSunday ? '10:00–18:00' : '09:00–20:00';
+  const hoursLabel = isSunday ? '10:00–17:00' : '10:00–19:00';
 
   const takenTimes = await getStorage().getTakenTimes(safeDate, allSlots);
 

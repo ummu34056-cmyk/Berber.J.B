@@ -1,4 +1,4 @@
-import type { LangCode, ServiceId } from '../lib/bookingStore';
+import type { LangCode } from '../lib/bookingStore';
 
 export interface TestimonialItem {
   name: string;
@@ -67,17 +67,6 @@ export interface TranslationBundle {
     subtitle: string;
     bookServiceBtn: string;
     durationUnit: string;
-    items: Record<
-      ServiceId,
-      {
-        index: string;
-        name: string;
-        price: string;
-        duration: string;
-        description: string;
-        features: string[];
-      }
-    >;
   };
   master: {
     kicker: string;
@@ -185,8 +174,8 @@ export const STUDIO_INFO = {
   instagramUrl: 'https://instagram.com/barber.amerika',
   instagramHandle: '@barber.amerika',
   mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=418+N+State+St+Chicago+IL+60654',
-  address: '418 N State St, River North, Chicago, IL 60654',
+    'https://www.google.com/maps/search/?api=1&query=416+W+Higgins+Rd+Schaumburg+IL+60195',
+  address: '416 W Higgins Rd, Schaumburg, IL 60195',
 };
 
 export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
@@ -199,19 +188,19 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Байланыш',
       bookCta: 'Жазылуу',
     },
-    promoBanner: 'Чикагодогу премиум барбершоп · Мастер Кайчыга онлайн жазылуу →',
+    promoBanner: 'Шаумбургдагы премиум барбершоп · Мастер Кайчыга онлайн жазылуу →',
     hero: {
-      locationLine: 'Чикаго, Иллинойс · River North',
+      locationLine: 'Шаумбург, Иллинойс',
       headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Сиздин стилиңиз — биздин чеберчилик!»',
-      subtitle: 'Чикагодогу эркектер жана балдар үчүн премиум чач кыркуу кызматы. Өзүңүзгө бөлгөн убакыт, ысык сүлгү жана өз ишин билген мастер.',
+      subtitle: 'Шаумбургдагы эркектер жана балдар үчүн премиум чач кыркуу кызматы. Өзүңүзгө бөлгөн убакыт, ысык сүлгү жана өз ишин билген мастер.',
       primaryCta: 'Жазылуу',
       whatsappCta: 'WhatsApp',
       hoursLabel: 'Иш убактысы',
-      hoursShort: 'Дүй–Иш: 09:00–20:00 · Жек: 10:00–18:00',
+      hoursShort: 'Дүй–Иш: 10:00–19:00 · Жек: 10:00–17:00',
     },
     heroStats: [
-      { value: '4.9', hasStar: true, label: 'Чикагодо 300+ пикир' },
+      { value: '4.9', hasStar: true, label: 'Шаумбургда 300+ пикир' },
       { value: '5 000+', label: 'туруктуу кардар' },
       { value: '10+', label: 'жылдык тажрыйба' },
     ],
@@ -221,8 +210,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       titleToday: 'БҮГҮН БОШ УБАКЫТ',
       titleTomorrow: 'ЭРТЕҢ БОШ УБАКЫТ',
       subtitle: 'Убакытты басыңыз, 30 секундада жазыласыз',
-      hoursFooter: 'Дүй–Иш 09:00–20:00 · Жек 10:00–18:00',
-      addressFooter: 'Чикаго, 418 N State St',
+      hoursFooter: 'Дүй–Иш 10:00–19:00 · Жек 10:00–17:00',
+      addressFooter: 'Шаумбург, 416 W Higgins Rd',
       noSlots: 'Бош убакыттар жаңыланууда...',
     },
     marqueeItems: [
@@ -238,7 +227,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'Биз жөнүндө',
       title: 'Ар бир деталда тактык жана люкс мамиле',
       description:
-        'КАЙЧЫ — Чикагонун жүрөгүндө жайгашкан жеке премиум барбершоп. Мастер Кайчы ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
+        'КАЙЧЫ — Шаумбургда жайгашкан жеке премиум барбершоп. Мастер Кайчы ар бир кардардын баш түзүлүшүнө, чач түрүнө жана жеке стилине жараша кемчиликсиз кызмат көрсөтөт.',
       pillars: [
         {
           value: '10+',
@@ -248,7 +237,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '5,000+',
           label: 'Туруктуу кардар',
-          detail: 'Чикагодогу миңдеген эркектердин жана ата-энелердин ишенимине ээ.',
+          detail: 'Шаумбургдагы миңдеген эркектердин жана ата-энелердин ишенимине ээ.',
         },
         {
           value: '100%',
@@ -269,39 +258,11 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         'Ар бир кызмат консультацияны, так чач кыркууну, моюнду тазалоону жана стилдүү жасалгалоону камтыйт.',
       bookServiceBtn: 'Бул кызматты тандоо',
       durationUnit: 'мүн',
-      items: {
-        kids: {
-          index: '01',
-          name: 'Балдарга чач кыркуу',
-          price: '$30',
-          duration: '45',
-          description:
-            'Балдар үчүн тынч, сабырдуу жана кылдат мамиледеги заманбап же классикалык чач кыркуу.',
-          features: [
-            'Балага ыңгайлуу жумшак кресло жана жылуу мамиле',
-            'Мектепке жана майрамдарга ылайыктуу таза стиль',
-            'Кайчы жана машинка менен так иштөө',
-          ],
-        },
-        adults: {
-          index: '02',
-          name: 'Чоңдорго чач кыркуу',
-          price: '$50',
-          duration: '60',
-          description:
-            'Сиздин жүзүңүзгө жана стилиңизге шайкеш келген заманбап фейд, классикалык же бизнес чач кыркуу.',
-          features: [
-            'Жеке стиль боюнча кеңеш берүү',
-            'Так Skin Fade, Taper же кайчы техникасы',
-            'Жылуу сүлгү жана премиум стайлинг менен жыйынтыктоо',
-          ],
-        },
-      },
     },
     master: {
       kicker: 'Башкы мастер',
       name: 'Кайчы',
-      role: 'Негиздөөчү жана жалгыз мастер · Чикаго',
+      role: 'Негиздөөчү жана жалгыз мастер · Шаумбург',
       bio: 'КАЙЧЫ студиясында сизди бир гана тажрыйбалуу чебер — мастер Кайчы кабыл алат. 10 жылдан ашык эл аралык тажрыйба, миңдеген ыраазы кардарлар жана ар бир чач кыркууга болгон терең жоопкерчилик.',
       highlights: [
         {
@@ -327,11 +288,11 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'Иш убактысы жана дарек',
       title: 'Сиз үчүн ыңгайлуу график',
       monSatLabel: 'Дүйшөмбү – Ишемби',
-      monSatTime: '09:00 – 20:00',
+      monSatTime: '10:00 – 19:00',
       sunLabel: 'Жекшемби',
-      sunTime: '10:00 – 18:00',
-      addressLabel: 'Чикаго студиясы',
-      addressValue: '418 N State St, River North, Chicago, IL 60654',
+      sunTime: '10:00 – 17:00',
+      addressLabel: 'Шаумбург студиясы',
+      addressValue: '416 W Higgins Rd, Schaumburg, IL 60195',
     },
     booking: {
       kicker: 'Онлайн жазылуу',
@@ -350,8 +311,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       loadingSlots: 'Бош убакыттар текшерилүүдө...',
       noSlots: 'Бул күнгө бош убакыт калган жок. Башка күн тандаңыз.',
       slotTaken: 'Бош эмес',
-      sundayNote: 'Жекшемби графиги: 10:00–18:00',
-      weekdayNote: 'Күндүзгү график: 09:00–20:00',
+      sundayNote: 'Жекшемби графиги: 10:00–17:00',
+      weekdayNote: 'Күндүзгү график: 10:00–19:00',
       validationError: 'Атыңызды жана телефон номериңизди туура киргизип, бош убакытты тандаңыз.',
       successTitle: 'Жазылуу ийгиликтүү ырасталды',
       successSubtitle: 'Мастер Кайчы сизди белгиленген убакытта күтөт.',
@@ -364,14 +325,14 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     gallery: {
       kicker: 'Instagram галерея',
       title: '@barber.amerika эмгектери',
-      subtitle: 'Чикагодогу студиябыздан жаңы стилдер, так фейддер жана люкс атмосфера.',
+      subtitle: 'Шаумбургдагы студиябыздан жаңы стилдер, так фейддер жана люкс атмосфера.',
       followInstagram: 'Instagramга өтүү',
       items: [
         {
           id: 'fade',
           title: 'Executive Skin Fade',
           caption: 'Так сызыктар жана жылмакай өтүү',
-          category: 'Чоңдорго чач кыркуу · $50',
+          category: 'Скин фейд · $40',
         },
         {
           id: 'scissor',
@@ -383,38 +344,38 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'kids',
           title: 'Junior Gentleman Cut',
           caption: 'Балдар үчүн тыкан жана заманбап чач кыркуу',
-          category: 'Балдарга чач кыркуу · $30',
+          category: 'Эркектер чач кыркуу · $35',
         },
         {
           id: 'tools',
           title: 'Obsidian & Gold Craft',
           caption: 'Ар бир сеанста стерилдүү премиум шаймандар',
-          category: 'Чикаго студиясы',
+          category: 'Шаумбург студиясы',
         },
       ],
     },
     testimonials: {
       kicker: 'Кардарлардын пикирлери',
-      title: 'Чикагодогу кардарлардын ишеними',
+      title: 'Шаумбургдагы кардарлардын ишеними',
       items: [
         {
           name: 'Нурбек Сыдыков',
-          role: 'Логистика компаниясынын директору, Chicago Loop',
-          service: 'Чоңдорго чач кыркуу · $50',
+          role: 'Логистика компаниясынын директору, Hoffman Estates',
+          service: 'Скин фейд · $40',
           quote:
-            'Чикагодо 4 жылдан бери Кайчыга гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
+            'Шаумбургда 4 жылдан бери Кайчыга гана келем. Ар дайым так убагында кабыл алат, фейд эки жума бою формасын жоготпойт.',
         },
         {
           name: 'Daniel Kowalski',
-          role: 'Архитектор, River North',
-          service: 'Чоңдорго чач кыркуу · $50',
+          role: 'Архитектор, Schaumburg',
+          service: 'Скин фейд · $40',
           quote:
             'Бүт шаардан ушундай тынч жана деталдарга көңүл бурган мастер таппай жүргөм. Кайчы менен иштөө деңгээли эң жогору.',
         },
         {
           name: 'Айбек & Эмир Касымов',
           role: 'Атасы жана 7 жаштагы уулу, Lincoln Park',
-          service: 'Балдарга чач кыркуу · $30',
+          service: 'Эркектер чач кыркуу · $35',
           quote:
             'Уулум мурун чач алдыргандан коркчу, мастер Кайчынын жумшак мамилесинен кийин өзү суранып келет. Экөөбүз тең бир жерден кырктырабыз.',
         },
@@ -429,10 +390,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       whatsappBtn: 'WhatsApp',
       whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
-      mapsSub: '418 N State St, Chicago',
+      mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Телефон аркылуу байланышуу',
       callSub: '+1 (312) 909-3646',
-      mapTitle: 'Интерактивдүү карта · River North',
+      mapTitle: 'Интерактивдүү карта · Шаумбург',
       mapOpenBtn: 'Картадан ачуу',
     },
     chat: {
@@ -459,7 +420,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     footer: {
       rights: 'Бардык укуктар корголгон.',
-      city: 'Чикаго, Иллинойс',
+      city: 'Шаумбург, Иллинойс',
       masterCredit: 'Мастер Кайчы жеке студиясы',
     },
   },
@@ -472,19 +433,19 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Контакты',
       bookCta: 'Записаться',
     },
-    promoBanner: 'Премиум барбершоп в Чикаго · Онлайн-запись к мастеру Кайчы →',
+    promoBanner: 'Премиум барбершоп в Шаумбурге · Онлайн-запись к мастеру Кайчы →',
     hero: {
-      locationLine: 'Чикаго, Иллинойс · River North',
+      locationLine: 'Шаумбург, Иллинойс',
       headline: 'КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП',
       slogan: '«Ваш стиль — наше мастерство!»',
-      subtitle: 'Премиальные стрижки для мужчин и детей в Чикаго. Внимание к каждой детали, горячее полотенце и мастер своего дела.',
+      subtitle: 'Премиальные стрижки для мужчин и детей в Шаумбурге. Внимание к каждой детали, горячее полотенце и мастер своего дела.',
       primaryCta: 'Записаться',
       whatsappCta: 'WhatsApp',
       hoursLabel: 'Часы работы',
-      hoursShort: 'Пн–Сб: 09:00–20:00 · Вс: 10:00–18:00',
+      hoursShort: 'Пн–Сб: 10:00–19:00 · Вс: 10:00–17:00',
     },
     heroStats: [
-      { value: '4.9', hasStar: true, label: '300+ отзывов в Чикаго' },
+      { value: '4.9', hasStar: true, label: '300+ отзывов в Шаумбурге' },
       { value: '5 000+', label: 'постоянных клиентов' },
       { value: '10+', label: 'лет опыта' },
     ],
@@ -494,8 +455,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       titleToday: 'СВОБОДНЫЕ ОКНА СЕГОДНЯ',
       titleTomorrow: 'СВОБОДНЫЕ ОКНА ЗАВТРА',
       subtitle: 'Нажмите на время — запись за 30 секунд',
-      hoursFooter: 'Пн–Сб 09:00–20:00 · Вс 10:00–18:00',
-      addressFooter: 'Чикаго, 418 N State St',
+      hoursFooter: 'Пн–Сб 10:00–19:00 · Вс 10:00–17:00',
+      addressFooter: 'Шаумбург, 416 W Higgins Rd',
       noSlots: 'Загрузка свободных окон...',
     },
     marqueeItems: [
@@ -511,7 +472,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'О нас',
       title: 'Безупречность в каждой линии и персональный сервис',
       description:
-        'КАЙЧЫ — авторский барбершоп премиум-класса в Чикаго. Мастер Кайчы создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
+        'КАЙЧЫ — авторский барбершоп премиум-класса в Шаумбурге. Мастер Кайчы создает стрижки с учетом формы головы, структуры волос и вашего образа жизни.',
       pillars: [
         {
           value: '10+',
@@ -521,7 +482,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '5,000+',
           label: 'Постоянных клиентов',
-          detail: 'Доверие тысяч мужчин и семей по всему Чикаго.',
+          detail: 'Доверие тысяч мужчин и семей по всему Шаумбургу.',
         },
         {
           value: '100%',
@@ -542,39 +503,11 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         'Каждая услуга включает консультацию, точную стрижку, оформление контура и укладку.',
       bookServiceBtn: 'Выбрать услугу',
       durationUnit: 'мин',
-      items: {
-        kids: {
-          index: '01',
-          name: 'Детская стрижка',
-          price: '$30',
-          duration: '45',
-          description:
-            'Аккуратная и стильная стрижка для мальчиков в спокойной и дружелюбной обстановке.',
-          features: [
-            'Терпеливый, бережный подход к каждому ребенку',
-            'Чистая форма, удобная для школы и праздников',
-            'Точная работа ножницами и машинкой',
-          ],
-        },
-        adults: {
-          index: '02',
-          name: 'Мужская стрижка',
-          price: '$50',
-          duration: '60',
-          description:
-            'Классическая или современная мужская стрижка, идеально адаптированная под ваш стиль.',
-          features: [
-            'Персональный подбор формы стрижки',
-            'Чистый Skin Fade, Taper или ножницы',
-            'Горячее полотенце и премиальный стайлинг',
-          ],
-        },
-      },
     },
     master: {
       kicker: 'Главный мастер',
       name: 'Кайчы',
-      role: 'Основатель и единственный мастер · Чикаго',
+      role: 'Основатель и единственный мастер · Шаумбург',
       bio: 'В студии КАЙЧЫ работает один-единственный мастер — Кайчы. Более 10 лет профессионального опыта, тысячи постоянных клиентов и абсолютная преданность своему делу.',
       highlights: [
         {
@@ -600,11 +533,11 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'График и адрес',
       title: 'Удобное время для вашего визита',
       monSatLabel: 'Понедельник – Суббота',
-      monSatTime: '09:00 – 20:00',
+      monSatTime: '10:00 – 19:00',
       sunLabel: 'Воскресенье',
-      sunTime: '10:00 – 18:00',
-      addressLabel: 'Студия в Чикаго',
-      addressValue: '418 N State St, River North, Chicago, IL 60654',
+      sunTime: '10:00 – 17:00',
+      addressLabel: 'Студия в Шаумбурге',
+      addressValue: '416 W Higgins Rd, Schaumburg, IL 60195',
     },
     booking: {
       kicker: 'Онлайн-запись',
@@ -623,8 +556,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       loadingSlots: 'Загрузка свободных окон...',
       noSlots: 'На эту дату свободных окон нет. Выберите другой день.',
       slotTaken: 'Занято',
-      sundayNote: 'График воскресенья: 10:00–18:00',
-      weekdayNote: 'График Пн–Сб: 09:00–20:00',
+      sundayNote: 'График воскресенья: 10:00–17:00',
+      weekdayNote: 'График Пн–Сб: 10:00–19:00',
       validationError: 'Пожалуйста, выберите свободное время и введите имя и телефон.',
       successTitle: 'Запись успешно подтверждена',
       successSubtitle: 'Мастер Кайчы будет ждать вас в выбранное время.',
@@ -637,14 +570,14 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     gallery: {
       kicker: 'Галерея Instagram',
       title: 'Работы @barber.amerika',
-      subtitle: 'Свежие мужские и детские образы из нашей студии в Чикаго.',
+      subtitle: 'Свежие мужские и детские образы из нашей студии в Шаумбурге.',
       followInstagram: 'Открыть Instagram',
       items: [
         {
           id: 'fade',
           title: 'Executive Skin Fade',
           caption: 'Безупречный контур и плавный переход',
-          category: 'Мужская стрижка · $50',
+          category: 'Скин фейд · $40',
         },
         {
           id: 'scissor',
@@ -656,38 +589,38 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'kids',
           title: 'Junior Gentleman Cut',
           caption: 'Стильная и аккуратная детская стрижка',
-          category: 'Детская стрижка · $30',
+          category: 'Мужская стрижка · $35',
         },
         {
           id: 'tools',
           title: 'Obsidian & Gold Craft',
           caption: 'Премиальный стерильный инструмент на каждом приеме',
-          category: 'Студия Чикаго',
+          category: 'Студия Шаумбург',
         },
       ],
     },
     testimonials: {
       kicker: 'Отзывы клиентов',
-      title: 'Доверие гостей из Чикаго',
+      title: 'Доверие гостей из Шаумбурга',
       items: [
         {
           name: 'Нурбек Сыдыков',
-          role: 'Директор логистической компании, Chicago Loop',
-          service: 'Мужская стрижка · $50',
+          role: 'Директор логистической компании, Hoffman Estates',
+          service: 'Скин фейд · $40',
           quote:
-            'Хожу в Чикаго только к Кайчы уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
+            'Хожу только к Кайчы уже 4 года. Всегда точно по времени, а фейд идеально держит форму больше двух недель.',
         },
         {
           name: 'Daniel Kowalski',
-          role: 'Архитектор, River North',
-          service: 'Мужская стрижка · $50',
+          role: 'Архитектор, Schaumburg',
+          service: 'Скин фейд · $40',
           quote:
             'Долго искал в городе спокойную студию с вниманием к деталям. Работа ножницами у Кайчы — на высшем уровне.',
         },
         {
           name: 'Айбек и Эмир Касымовы',
           role: 'Отец и сын 7 лет, Lincoln Park',
-          service: 'Детская стрижка · $30',
+          service: 'Мужская стрижка · $35',
           quote:
             'Раньше сын боялся стричься, но с Кайчы все прошло спокойно и с улыбкой. Теперь ходим сюда вдвоем.',
         },
@@ -702,10 +635,10 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       whatsappBtn: 'WhatsApp',
       whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
-      mapsSub: '418 N State St, Chicago',
+      mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Позвонить',
       callSub: '+1 (312) 909-3646',
-      mapTitle: 'Интерактивная карта · River North',
+      mapTitle: 'Интерактивная карта · Шаумбург',
       mapOpenBtn: 'Открыть в Google Картах',
     },
     chat: {
@@ -732,7 +665,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     footer: {
       rights: 'Все права защищены.',
-      city: 'Чикаго, Иллинойс',
+      city: 'Шаумбург, Иллинойс',
       masterCredit: 'Авторская студия мастера Кайчы',
     },
   },
@@ -745,19 +678,19 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       contact: 'Contact',
       bookCta: 'Book Now',
     },
-    promoBanner: 'Chicago Luxury Barbershop · Book online with Master Кайчы →',
+    promoBanner: 'Schaumburg Luxury Barbershop · Book online with Master Кайчы →',
     hero: {
-      locationLine: 'Chicago, Illinois · River North',
+      locationLine: 'Schaumburg, Illinois',
       headline: 'КАЙЧЫ — PREMIUM BARBERSHOP',
       slogan: '"Your Style — Our Craft!"',
-      subtitle: 'Bespoke luxury haircuts for gentlemen and boys in Chicago. Unrushed precision, warm towel finish, and true craft.',
+      subtitle: 'Bespoke luxury haircuts for gentlemen and boys in Schaumburg. Unrushed precision, warm towel finish, and true craft.',
       primaryCta: 'Book Now',
       whatsappCta: 'WhatsApp',
       hoursLabel: 'Hours',
-      hoursShort: 'Mon–Sat: 09:00–20:00 · Sun: 10:00–18:00',
+      hoursShort: 'Mon–Sat: 10:00–19:00 · Sun: 10:00–17:00',
     },
     heroStats: [
-      { value: '4.9', hasStar: true, label: '300+ Chicago Reviews' },
+      { value: '4.9', hasStar: true, label: '300+ Reviews in Schaumburg' },
       { value: '5,000+', label: 'Loyal Clients' },
       { value: '10+', label: 'Years Experience' },
     ],
@@ -767,8 +700,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       titleToday: 'OPEN SLOTS TODAY',
       titleTomorrow: 'OPEN SLOTS TOMORROW',
       subtitle: 'Tap a time to book in 30 seconds',
-      hoursFooter: 'Mon–Sat 09:00–20:00 · Sun 10:00–18:00',
-      addressFooter: 'Chicago, 418 N State St',
+      hoursFooter: 'Mon–Sat 10:00–19:00 · Sun 10:00–17:00',
+      addressFooter: 'Schaumburg, 416 W Higgins Rd',
       noSlots: 'Checking live slots...',
     },
     marqueeItems: [
@@ -784,7 +717,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       kicker: 'About Us',
       title: 'Precision craftsmanship and tailored hospitality',
       description:
-        'КАЙЧЫ is a private luxury barbershop in downtown Chicago. Master Кайчы delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
+        'КАЙЧЫ is a private luxury barbershop in Schaumburg. Master Кайчы delivers individualized grooming tailored to your facial structure, hair texture, and lifestyle.',
       pillars: [
         {
           value: '10+',
@@ -794,7 +727,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         {
           value: '5,000+',
           label: 'Loyal Clients',
-          detail: 'Trusted by thousands of gentlemen and families across Chicago.',
+          detail: 'Trusted by thousands of gentlemen and families across Schaumburg.',
         },
         {
           value: '100%',
@@ -815,39 +748,11 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
         'Every appointment includes consultation, precision cut, clean neck finish, and styling.',
       bookServiceBtn: 'Select Service',
       durationUnit: 'min',
-      items: {
-        kids: {
-          index: '01',
-          name: 'Kids Haircut',
-          price: '$30',
-          duration: '45',
-          description:
-            'Calm, patient, and stylish haircut tailored for young gentlemen in a welcoming chair.',
-          features: [
-            'Gentle, attentive approach for kids of all ages',
-            'Clean, long-lasting cut for school or special events',
-            'Precision scissor and clipper detailing',
-          ],
-        },
-        adults: {
-          index: '02',
-          name: 'Adult Haircut',
-          price: '$50',
-          duration: '60',
-          description:
-            'Tailored skin fade, taper, or classic scissor haircut shaped precisely to your features.',
-          features: [
-            'Personal style and growth-pattern consultation',
-            'Crisp Skin Fade, Taper, or bespoke scissor work',
-            'Warm towel finish and luxury styling product',
-          ],
-        },
-      },
     },
     master: {
       kicker: 'Master Barber',
       name: 'Кайчы',
-      role: 'Founder & Sole Master Barber · Chicago',
+      role: 'Founder & Sole Master Barber · Schaumburg',
       bio: 'At КАЙЧЫ, you are always in the hands of one dedicated master—Кайчы himself. With over 10 years of experience and 5,000+ regular clients, every haircut receives undivided mastery.',
       highlights: [
         {
@@ -871,13 +776,13 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     hours: {
       kicker: 'Hours & Location',
-      title: 'Open seven days a week in River North',
+      title: 'Open seven days a week in Schaumburg',
       monSatLabel: 'Monday – Saturday',
-      monSatTime: '09:00 – 20:00',
+      monSatTime: '10:00 – 19:00',
       sunLabel: 'Sunday',
-      sunTime: '10:00 – 18:00',
-      addressLabel: 'Chicago Studio',
-      addressValue: '418 N State St, River North, Chicago, IL 60654',
+      sunTime: '10:00 – 17:00',
+      addressLabel: 'Schaumburg Studio',
+      addressValue: '416 W Higgins Rd, Schaumburg, IL 60195',
     },
     booking: {
       kicker: 'Online Booking',
@@ -896,8 +801,8 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       loadingSlots: 'Checking live availability...',
       noSlots: 'No open slots left on this date. Please select another day.',
       slotTaken: 'Booked',
-      sundayNote: 'Sunday hours: 10:00–18:00',
-      weekdayNote: 'Mon–Sat hours: 09:00–20:00',
+      sundayNote: 'Sunday hours: 10:00–17:00',
+      weekdayNote: 'Mon–Sat hours: 10:00–19:00',
       validationError: 'Please select an available time slot and enter your name and phone number.',
       successTitle: 'Appointment Confirmed',
       successSubtitle: 'Master Кайчы looks forward to welcoming you.',
@@ -910,14 +815,14 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     gallery: {
       kicker: 'Instagram Gallery',
       title: 'Craft by @barber.amerika',
-      subtitle: 'Recent cuts, precision scissor work, and our Chicago studio aesthetic.',
+      subtitle: 'Recent cuts, precision scissor work, and our Schaumburg studio aesthetic.',
       followInstagram: 'View Instagram',
       items: [
         {
           id: 'fade',
           title: 'Executive Skin Fade',
           caption: 'Razor-sharp temple work and seamless blend',
-          category: 'Adult Haircut · $50',
+          category: 'Skin Fade · $40',
         },
         {
           id: 'scissor',
@@ -929,38 +834,38 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
           id: 'kids',
           title: 'Junior Gentleman Cut',
           caption: 'Clean, comfortable modern cut for boys',
-          category: 'Kids Haircut · $30',
+          category: 'Haircut (men) · $35',
         },
         {
           id: 'tools',
           title: 'Obsidian & Gold Craft',
           caption: 'Curated luxury instruments prepared for every guest',
-          category: 'Chicago Studio',
+          category: 'Schaumburg Studio',
         },
       ],
     },
     testimonials: {
       kicker: 'Client Testimonials',
-      title: 'Trusted across Chicago',
+      title: 'Trusted across Schaumburg',
       items: [
         {
           name: 'Nurbek Sydykov',
-          role: 'Logistics Director, Chicago Loop',
-          service: 'Adult Haircut · $50',
+          role: 'Logistics Director, Hoffman Estates',
+          service: 'Skin Fade · $40',
           quote:
-            'I have been coming exclusively to Кайчы in Chicago for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
+            'I have been coming exclusively to Кайчы in Schaumburg for four years. Always right on schedule, and the fade stays crisp for over two weeks.',
         },
         {
           name: 'Daniel Kowalski',
-          role: 'Principal Architect, River North',
-          service: 'Adult Haircut · $50',
+          role: 'Principal Architect, Schaumburg',
+          service: 'Skin Fade · $40',
           quote:
-            'It is rare to find a calm, private studio where every millimeter matters. Кайчы’s scissor-over-comb work is unmatched in River North.',
+            'It is rare to find a calm, private studio where every millimeter matters. Кайчы’s scissor-over-comb work is unmatched in Schaumburg.',
         },
         {
           name: 'Aibek & Emir Kasymov',
           role: 'Father & 7-Year-Old Son, Lincoln Park',
-          service: 'Kids Haircut · $30',
+          service: 'Haircut (men) · $35',
           quote:
             'My son used to dread haircuts, but Кайчы’s patience changed everything. Now we book our appointments together every month.',
         },
@@ -969,16 +874,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     contact: {
       kicker: 'Contact',
       title: 'Connect with КАЙЧЫ',
-      subtitle: 'Reach out directly on Instagram, WhatsApp, phone, or get directions in Chicago.',
+      subtitle: 'Reach out directly on Instagram, WhatsApp, phone, or get directions in Schaumburg.',
       instagramBtn: 'Instagram',
       instagramHandle: '@barber.amerika',
       whatsappBtn: 'WhatsApp',
       whatsappSub: '+1 (312) 909-3646',
       mapsBtn: 'Google Maps',
-      mapsSub: '418 N State St, Chicago',
+      mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Call Studio',
       callSub: '+1 (312) 909-3646',
-      mapTitle: 'Interactive Map · River North',
+      mapTitle: 'Interactive Map · Schaumburg',
       mapOpenBtn: 'Open in Google Maps',
     },
     chat: {
@@ -986,7 +891,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       title: 'КАЙЧЫ AI Concierge',
       subtitle: 'Kyrgyz · Russian · English',
       welcomeMessage:
-        'Welcome to КАЙЧЫ Chicago! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
+        'Welcome to КАЙЧЫ Schaumburg! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
       inputPlaceholder: 'Ask anything (e.g., Any free slots today?)...',
       sendBtn: 'Send',
       thinking: 'Preparing reply...',
@@ -1005,7 +910,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     },
     footer: {
       rights: 'All rights reserved.',
-      city: 'Chicago, Illinois',
+      city: 'Schaumburg, Illinois',
       masterCredit: 'Private Studio of Master Кайчы',
     },
   },

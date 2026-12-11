@@ -54,7 +54,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
               КАЙЧЫ
             </span>
             <span className="text-[9px] font-mono tracking-[0.22em] text-[#DFB456] mt-1 whitespace-nowrap">
-              BARBER · CHICAGO
+              BARBER · SCHAUMBURG
             </span>
           </span>
         </a>

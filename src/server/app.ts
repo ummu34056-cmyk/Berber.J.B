@@ -15,6 +15,7 @@ import {
   getTodayChicagoDate,
   LangCode,
   ServiceId,
+  SERVICE_IDS,
   SERVICES,
 } from '../lib/bookingStore.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
@@ -37,7 +38,7 @@ function getGeminiClient(): GoogleGenAI | null {
 const getAvailabilityDeclaration: FunctionDeclaration = {
   name: 'get_available_slots',
   description:
-    'Check real-time available haircut appointment times for Master Кайчы on a specific date in Chicago.',
+    'Check real-time available appointment times for Master Кайчы on a specific date (Schaumburg, IL; Chicago time zone).',
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -53,13 +54,13 @@ const getAvailabilityDeclaration: FunctionDeclaration = {
 const bookAppointmentDeclaration: FunctionDeclaration = {
   name: 'book_appointment',
   description:
-    'Book a confirmed haircut appointment with Master Кайчы once the client has explicitly chosen a service (kids or adults), date, time, full name, and phone number.',
+    'Book a confirmed haircut appointment with Master Кайчы once the client has explicitly chosen a service, date, time, full name, and phone number.',
   parameters: {
     type: Type.OBJECT,
     properties: {
       serviceId: {
         type: Type.STRING,
-        description: 'Must be "kids" ($30) or "adults" ($50).',
+        description: `Service id, one of: ${SERVICE_IDS.map((id) => `"${id}" (${SERVICES[id].names.en}, $${SERVICES[id].price})`).join(', ')}.`,
       },
       date: {
         type: Type.STRING,
@@ -93,31 +94,30 @@ async function buildSystemInstruction(uiLanguage: LangCode): Promise<string> {
   const todayOpen = todayAvail.slots.filter((s) => s.available).map((s) => s.time);
   const tomorrowOpen = tomorrowAvail.slots.filter((s) => s.available).map((s) => s.time);
 
-  return `You are the official Luxury AI Concierge for КАЙЧЫ — Premium Barbershop in Chicago, IL.
+  return `You are the official Luxury AI Concierge for КАЙЧЫ — Premium Barbershop in Schaumburg, IL.
 
 STUDIO FACTS (ABSOLUTE TRUTH — NEVER CONTRADICT):
 - Brand: КАЙЧЫ — ПРЕМИУМ БАРБЕРШОП (КАЙЧЫ — Premium Barbershop)
 - Slogan: Kyrgyz: «Сиздин стилиңиз — биздин чеберчилик!» | Russian: «Ваш стиль — наше мастерство!» | English: "Your Style — Our Craft!"
-- Location: 418 N State St, River North, Chicago, IL 60654
+- Location: 416 W Higgins Rd, Schaumburg, IL 60195
 - Phone & WhatsApp: +1 (312) 909-3646 (WhatsApp link: https://wa.me/13129093646)
 - Instagram: @barber.amerika
-- Master Barber: ONLY ONE master barber works at this studio — Master Кайчы (10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men and boys).
+- Master Barber: ONLY ONE master barber works at this studio — Master Кайчы (10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men).
 - Services & Prices:
-  1. Kids Haircut (Балдарга чач кыркуу / Детская стрижка): $30
-  2. Adult Haircut (Чоңдорго чач кыркуу / Мужская стрижка): $50
+${SERVICE_IDS.map((id, i) => `  ${i + 1}. ${SERVICES[id].names.en} (${SERVICES[id].names.ky} / ${SERVICES[id].names.ru}): $${SERVICES[id].price} [serviceId: ${id}]`).join('\n')}
 - Working Hours:
-  - Monday – Saturday: 09:00 – 20:00
-  - Sunday: 10:00 – 18:00
-- Today's date in Chicago: ${todayChicago} (${todayAvail.hoursLabel})
+  - Monday – Saturday: 10:00 – 19:00
+  - Sunday: 10:00 – 17:00
+- Today's date (Chicago time zone): ${todayChicago} (${todayAvail.hoursLabel})
   - Live open slots TODAY (${todayChicago}): ${todayOpen.length > 0 ? todayOpen.join(', ') : 'None left today'}
-- Tomorrow's date in Chicago: ${tomorrowChicago} (${tomorrowAvail.hoursLabel})
+- Tomorrow's date (Chicago time zone): ${tomorrowChicago} (${tomorrowAvail.hoursLabel})
   - Live open slots TOMORROW (${tomorrowChicago}): ${tomorrowOpen.length > 0 ? tomorrowOpen.join(', ') : 'None'}
 
 BEHAVIOR & LANGUAGE RULES:
 1. You are fluent in Kyrgyz (Кыргызча), Russian (Русский), and English. Always reply in the exact language of the user's latest message. If the user writes a short greeting or ambiguous text, use the UI language: ${uiLanguage === 'ky' ? 'Kyrgyz (Кыргызча)' : uiLanguage === 'ru' ? 'Russian (Русский)' : 'English'}.
 2. Keep answers concise, refined, polite, and clear—like a luxury five-star concierge.
 3. Today's and tomorrow's exact live open slots are ALREADY provided above. Answer questions about today or tomorrow directly from those lists WITHOUT calling get_available_slots. Only call get_available_slots if the client asks about a different future date.
-4. When a user wants to book an appointment, either guide them through choosing Service (Kids $30 or Adults $50), Date, Time, Name, and Phone, and if they give all 5 details in chat, call book_appointment to confirm it live! You can also remind them they can use the Online Booking form on the page or message directly on WhatsApp.
+4. When a user wants to book an appointment, either guide them through choosing a Service from the list above, Date, Time, Name, and Phone, and if they give all 5 details in chat, call book_appointment to confirm it live! You can also remind them they can use the Online Booking form on the page or message directly on WhatsApp.
 5. Whenever the user asks to speak directly with the barber, has special requests, or wants WhatsApp contact, provide the WhatsApp link clearly and encourage reaching out via WhatsApp.`;
 }
 
@@ -212,7 +212,7 @@ export function createApp(): Express {
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, studio: 'КАЙЧЫ', city: 'Chicago', storage: getStorageKind() });
+    res.json({ ok: true, studio: 'КАЙЧЫ', city: 'Schaumburg', storage: getStorageKind() });
   });
 
   // Live availability endpoint
@@ -406,8 +406,9 @@ export function createApp(): Express {
                   clientName?: string;
                   clientPhone?: string;
                 };
-                const svc: ServiceId =
-                  args.serviceId === 'kids' ? 'kids' : 'adults';
+                const svc: ServiceId = (SERVICE_IDS as readonly string[]).includes(args.serviceId ?? '')
+                  ? (args.serviceId as ServiceId)
+                  : 'haircut';
                 const booked = await createBooking({
                   serviceId: svc,
                   date: args.date || getTodayChicagoDate(),

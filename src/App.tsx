@@ -11,7 +11,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import type { DayAvailability, LangCode, ServiceId } from './lib/bookingStore';
+import { SERVICE_IDS, SERVICES, type DayAvailability, type LangCode, type ServiceId } from './lib/bookingStore';
 import { STUDIO_INFO, TRANSLATIONS } from './i18n/translations';
 import { HeaderNav } from './components/HeaderNav';
 import { BookingSection } from './components/BookingSection';
@@ -61,7 +61,7 @@ function formatShortHeroDate(dateStr: string, lang: LangCode): string {
 
 export default function App() {
   const [lang, setLang] = useState<LangCode>('ky');
-  const [selectedService, setSelectedService] = useState<ServiceId>('adults');
+  const [selectedService, setSelectedService] = useState<ServiceId>('haircut');
   const [bookingRefresh, setBookingRefresh] = useState<number>(0);
   const [preselectedSlot, setPreselectedSlot] = useState<{
     date: string;
@@ -212,9 +212,9 @@ export default function App() {
             <div className="absolute inset-0 z-0">
               <ResilientImage
                 src={HERO_IMAGE}
-                alt="КАЙЧЫ Luxury Barbershop Chicago Interior"
+                alt="КАЙЧЫ Luxury Barbershop Schaumburg Interior"
                 className="w-full h-full object-cover object-center"
-                fallbackTitle="КАЙЧЫ CHICAGO"
+                fallbackTitle="КАЙЧЫ SCHAUMBURG"
               />
               <div
                 className="absolute inset-0 bg-gradient-to-r from-[#0B0907]/95 via-[#0B0907]/82 to-[#0B0907]/68"
@@ -452,74 +452,40 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                {(['kids', 'adults'] as ServiceId[]).map((svcId, idx) => {
-                  const svc = t.services.items[svcId];
-                  const isAdults = svcId === 'adults';
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1 rounded-2xl border border-[#D4A94A]/30 bg-gradient-to-b from-[#15110C] to-[#0E0B08] p-5 sm:p-8">
+                {SERVICE_IDS.map((svcId, idx) => {
+                  const svc = SERVICES[svcId];
                   return (
-                    <motion.div
+                    <motion.button
                       key={svcId}
-                      initial={{ opacity: 0, y: 16 }}
+                      type="button"
+                      onClick={() => handleBookService(svcId)}
+                      initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.2 }}
                       transition={{
-                        duration: 0.5,
-                        delay: idx * 0.08,
+                        duration: 0.4,
+                        delay: (idx % 5) * 0.05,
                         ease: EASE_OUT_EXPO,
                       }}
-                      className={`rounded-2xl border p-7 sm:p-9 flex flex-col justify-between transition-colors duration-200 ${
-                        isAdults
-                          ? 'border-[#D4A94A]/55 bg-gradient-to-b from-[#19140B] to-[#100D09]'
-                          : 'border-[#D4A94A]/28 bg-gradient-to-b from-[#15110C] to-[#0E0B08]'
-                      }`}
+                      title={t.services.bookServiceBtn}
+                      className="group w-full flex items-baseline gap-3 py-4 border-b border-white/10 text-left cursor-pointer"
                     >
-                      <div>
-                        <div className="flex items-start justify-between gap-4 pb-6 border-b border-white/10">
-                          <div>
-                            <div className="text-xs font-mono text-[#DFB456] tracking-widest mb-2">
-                              {svc.index} · {svc.duration} {t.services.durationUnit}
-                            </div>
-                            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F1E7]">
-                              {svc.name}
-                            </h3>
-                          </div>
-                          <div className="font-display text-5xl sm:text-6xl font-bold text-gold-gradient font-mono tabular-nums shrink-0 leading-none">
-                            {svc.price}
-                          </div>
-                        </div>
-
-                        <p className="mt-6 text-sm sm:text-base text-[#D8D0C5] leading-relaxed">
-                          {svc.description}
-                        </p>
-
-                        <ul className="mt-6 space-y-2.5 text-sm">
-                          {svc.features.map((feat) => (
-                            <li key={feat} className="flex items-start gap-2.5">
-                              <span
-                                className="text-[#DFB456] font-mono text-xs mt-1 shrink-0"
-                                aria-hidden="true"
-                              >
-                                —
-                              </span>
-                              <span className="text-[#C8BFB2]">{feat}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-8 pt-6 border-t border-white/10">
-                        <button
-                          type="button"
-                          onClick={() => handleBookService(svcId)}
-                          className={`w-full py-3.5 px-6 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer min-h-[46px] ${
-                            isAdults ? 'btn-gold-primary' : 'btn-gold-outline'
-                          }`}
-                        >
-                          <span>{t.services.bookServiceBtn}</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </motion.div>
+                      <span className="text-xs font-mono text-[#DFB456]/80 tabular-nums shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-display text-lg sm:text-xl font-semibold text-[#F6F1E7] group-hover:text-[#FCE7A2] transition-colors">
+                        {svc.names[lang]}
+                      </span>
+                      <span
+                        className="flex-1 border-b border-dotted border-[#D4A94A]/30 translate-y-[-4px]"
+                        aria-hidden="true"
+                      />
+                      <span className="font-display text-2xl sm:text-3xl font-bold text-gold-gradient font-mono tabular-nums shrink-0">
+                        ${svc.price}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-[#DFB456] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 self-center" />
+                    </motion.button>
                   );
                 })}
               </div>
@@ -544,7 +510,7 @@ export default function App() {
                   <div className="relative h-full min-h-[420px] sm:min-h-[540px] rounded-2xl overflow-hidden border border-[#D4A94A]/35 bg-[#120F0B]">
                     <ResilientImage
                       src={MASTER_IMAGE}
-                      alt="Master Barber Кайчы in Chicago"
+                      alt="Master Barber Кайчы in Schaumburg"
                       className="w-full h-full lg:h-full object-cover object-top"
                       fallbackTitle="MASTER КАЙЧЫ"
                     />

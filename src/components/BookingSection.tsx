@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, MessageCircle, Scissors, User, Phone } from 'lucide-react';
-import type { DayAvailability, LangCode, ServiceId } from '../lib/bookingStore';
+import { SERVICE_IDS, SERVICES, type DayAvailability, type LangCode, type ServiceId } from '../lib/bookingStore';
 import { STUDIO_INFO, type TranslationBundle } from '../i18n/translations';
 
 export interface ConfirmedBookingView {
@@ -256,32 +256,28 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   <Scissors className="w-4 h-4 text-[#D4AF37]" />
                   {t.booking.stepService}
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {(['kids', 'adults'] as ServiceId[]).map((svcId) => {
-                    const svc = t.services.items[svcId];
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {SERVICE_IDS.map((svcId) => {
+                    const svc = SERVICES[svcId];
                     const active = selectedService === svcId;
                     return (
                       <button
                         key={svcId}
                         type="button"
                         onClick={() => onSelectService(svcId)}
-                        className={`text-left p-4 sm:p-5 rounded-lg border transition-colors duration-150 cursor-pointer flex items-center justify-between gap-4 ${
+                        aria-pressed={active}
+                        className={`text-left px-4 py-3 rounded-lg border transition-colors duration-150 cursor-pointer flex items-center justify-between gap-4 ${
                           active
                             ? 'border-[#D4AF37] bg-[#D4AF37]/12'
                             : 'border-[#D4AF37]/20 bg-[#080808] hover:border-[#D4AF37]/45'
                         }`}
                       >
-                        <div>
-                          <div className="text-base font-semibold text-[#FCE7A2]">
-                            {svc.name}
-                          </div>
-                          <div className="text-xs text-[#B69347] mt-1 font-mono tabular-nums">
-                            {svc.duration} {t.services.durationUnit} · {t.master.kicker} {t.master.name}
-                          </div>
-                        </div>
-                        <div className="font-display text-3xl font-bold text-[#FCE7A2] font-mono tabular-nums shrink-0">
-                          {svc.price}
-                        </div>
+                        <span className="text-sm sm:text-base font-semibold text-[#FCE7A2]">
+                          {svc.names[lang]}
+                        </span>
+                        <span className="font-display text-xl font-bold text-[#FCE7A2] font-mono tabular-nums shrink-0">
+                          ${svc.price}
+                        </span>
                       </button>
                     );
                   })}
@@ -457,9 +453,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#D4AF37]/15">
                 <div className="text-sm text-[#E8C56E]/80 font-mono tabular-nums">
-                  {t.services.items[selectedService].name} ·{' '}
+                  {SERVICES[selectedService].names[lang]} ·{' '}
                   <span className="text-[#FCE7A2] font-semibold">
-                    {t.services.items[selectedService].price}
+                    ${SERVICES[selectedService].price}
                   </span>
                   {selectedTime ? ` · ${selectedDate} ${selectedTime}` : ''}
                 </div>
