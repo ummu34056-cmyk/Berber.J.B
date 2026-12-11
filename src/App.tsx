@@ -60,7 +60,7 @@ function formatShortHeroDate(dateStr: string, lang: LangCode): string {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<LangCode>('ky');
+  const [lang, setLang] = useState<LangCode>('ru');
   const [selectedService, setSelectedService] = useState<ServiceId>('haircut');
   const [bookingRefresh, setBookingRefresh] = useState<number>(0);
   const [preselectedSlot, setPreselectedSlot] = useState<{

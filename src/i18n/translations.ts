@@ -413,7 +413,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     chat: {
       launcherLabel: 'AI Консьерж',
       title: '996 Barbershop AI Консьерж',
-      subtitle: 'Кыргызча · Русский · English',
+      subtitle: 'Русский · Кыргызча · English',
       welcomeMessage:
         'Саламатсызбы! Мен 996 Barbershop барбершопунун акылдуу жардамчысымын. Баалар, иш убактысы, бош орундар же жазылуу боюнча суроо бериңиз.',
       inputPlaceholder: 'Сурооңузду жазыңыз (мисалы: бүгүн бош убакыт барбы?)...',
@@ -665,7 +665,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     chat: {
       launcherLabel: 'AI Консьерж',
       title: '996 Barbershop AI Консьерж',
-      subtitle: 'Кыргызча · Русский · English',
+      subtitle: 'Русский · Кыргызча · English',
       welcomeMessage:
         'Здравствуйте! Я умный консьерж барбершопа 996 Barbershop. Подскажу цены, часы работы, свободные окна и помогу записаться.',
       inputPlaceholder: 'Задайте вопрос (например: есть ли окна сегодня?)...',
@@ -917,7 +917,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
     chat: {
       launcherLabel: 'AI Concierge',
       title: '996 Barbershop AI Concierge',
-      subtitle: 'Kyrgyz · Russian · English',
+      subtitle: 'Russian · Kyrgyz · English',
       welcomeMessage:
         'Welcome to 996 Barbershop Schaumburg! Ask me about haircut pricing, studio hours, live available times, or let me help you book an appointment.',
       inputPlaceholder: 'Ask anything (e.g., Any free slots today?)...',

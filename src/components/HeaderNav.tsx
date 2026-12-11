@@ -11,8 +11,8 @@ interface HeaderNavProps {
 }
 
 const LANG_OPTIONS: { code: LangCode; label: string }[] = [
-  { code: 'ky', label: 'KG' },
   { code: 'ru', label: 'RU' },
+  { code: 'ky', label: 'KG' },
   { code: 'en', label: 'EN' },
 ];
 
@@ -72,7 +72,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
           ))}
         </nav>
 
-        {/* Zone 3: Capsule Language Switcher (KG / RU / EN) + Gold Pill CTA */}
+        {/* Zone 3: Capsule Language Switcher (RU / KG / EN) + Gold Pill CTA */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <div
             className="flex items-center p-1 rounded-full bg-[#171410] border border-white/12 shrink-0"
