@@ -118,6 +118,16 @@ export interface TranslationBundle {
     tomorrowTag: string;
     payBtn: string;
     payAtShopBtn: string;
+    zelleBtn: string;
+    zelleTitle: string;
+    zelleAmountLabel: string;
+    zelleRecipientLabel: string;
+    zelleNameLabel: string;
+    zelleMemoLabel: string;
+    zelleNote: string;
+    zelleAwaiting: string;
+    copyBtn: string;
+    copiedBtn: string;
     redirectingToPayment: string;
     paymentChecking: string;
     paymentPaid: string;
@@ -331,6 +341,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       tomorrowTag: 'Эртең',
       payBtn: 'Онлайн төлөө',
       payAtShopBtn: 'Жазылуу, салондо төлөө',
+      zelleBtn: 'Zelle аркылуу төлөө',
+      zelleTitle: 'Zelle аркылуу төлөм',
+      zelleAmountLabel: 'Сумма',
+      zelleRecipientLabel: 'Алуучу (телефон же email)',
+      zelleNameLabel: 'Алуучунун аты',
+      zelleMemoLabel: 'Которуунун комментарийи',
+      zelleNote: 'Жазылуу ырасталды. Банк тиркемеңизден Zelle аркылуу көрсөтүлгөн сумманы жөнөтүп, комментарийге брон номерин жазыңыз. Мастер которууну текшерет.',
+      zelleAwaiting: 'Zelle төлөмү күтүлүүдө',
+      copyBtn: 'Көчүрүү',
+      copiedBtn: 'Көчүрүлдү',
       redirectingToPayment: 'Төлөм бетине өтүүдө...',
       paymentChecking: 'Төлөм текшерилүүдө...',
       paymentPaid: 'Онлайн төлөндү',
@@ -584,6 +604,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       tomorrowTag: 'Завтра',
       payBtn: 'Оплатить онлайн',
       payAtShopBtn: 'Записаться, оплата в салоне',
+      zelleBtn: 'Оплатить через Zelle',
+      zelleTitle: 'Оплата через Zelle',
+      zelleAmountLabel: 'Сумма',
+      zelleRecipientLabel: 'Получатель (телефон или email)',
+      zelleNameLabel: 'Имя получателя',
+      zelleMemoLabel: 'Комментарий к переводу',
+      zelleNote: 'Запись подтверждена. Отправьте указанную сумму через Zelle в приложении своего банка и укажите номер брони в комментарии. Мастер проверит перевод.',
+      zelleAwaiting: 'Ожидается оплата Zelle',
+      copyBtn: 'Копировать',
+      copiedBtn: 'Скопировано',
       redirectingToPayment: 'Переходим к оплате...',
       paymentChecking: 'Проверяем оплату...',
       paymentPaid: 'Оплачено онлайн',
@@ -837,6 +867,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       tomorrowTag: 'Tomorrow',
       payBtn: 'Pay online',
       payAtShopBtn: 'Book, pay at the shop',
+      zelleBtn: 'Pay with Zelle',
+      zelleTitle: 'Pay with Zelle',
+      zelleAmountLabel: 'Amount',
+      zelleRecipientLabel: 'Recipient (phone or e-mail)',
+      zelleNameLabel: 'Recipient name',
+      zelleMemoLabel: 'Memo',
+      zelleNote: 'Your booking is confirmed. Send the amount with Zelle from your bank app and put the booking number in the memo. The master will check the transfer.',
+      zelleAwaiting: 'Zelle payment pending',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied',
       redirectingToPayment: 'Redirecting to payment...',
       paymentChecking: 'Checking your payment...',
       paymentPaid: 'Paid online',

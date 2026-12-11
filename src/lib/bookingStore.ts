@@ -31,8 +31,11 @@ export interface BookingRecord {
   clientPhone: string;
   language: LangCode;
   createdAt: string;
-  /** not_required: confirmed without online payment; pending: waiting for Stripe; paid: paid online. */
-  paymentStatus?: 'not_required' | 'pending' | 'paid';
+  /**
+   * not_required: pay at the shop; pending: waiting for Stripe; paid: paid online;
+   * zelle_pending: confirmed, the client pays by Zelle and the shop checks the transfer.
+   */
+  paymentStatus?: 'not_required' | 'pending' | 'paid' | 'zelle_pending';
   stripeSessionId?: string;
 }
 
@@ -374,6 +377,8 @@ export interface CreateBookingInput {
   language?: LangCode;
   /** Hold the slot for a short time until the online payment is completed. */
   holdForPayment?: boolean;
+  /** The client will pay by Zelle (booking confirmed right away). */
+  payByZelle?: boolean;
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<{
@@ -384,7 +389,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
   errorCode: 'INVALID_INPUT' | 'SLOT_UNAVAILABLE' | 'INVALID_DATE';
   message: string;
 }> {
-  const { serviceId, date, time, clientName, clientPhone, language = 'ky', holdForPayment = false } = input;
+  const { serviceId, date, time, clientName, clientPhone, language = 'ky', holdForPayment = false, payByZelle = false } = input;
 
   if (!SERVICES[serviceId]) {
     return { ok: false, errorCode: 'INVALID_INPUT', message: 'Invalid service selected.' };
@@ -417,7 +422,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
     clientPhone: trimmedPhone,
     language,
     createdAt: new Date().toISOString(),
-    paymentStatus: holdForPayment ? 'pending' : 'not_required',
+    paymentStatus: holdForPayment ? 'pending' : payByZelle ? 'zelle_pending' : 'not_required',
   };
 
   if (!(await store.claimSlot(record, holdForPayment ? PENDING_TTL_SECONDS : SLOT_TTL_SECONDS))) {

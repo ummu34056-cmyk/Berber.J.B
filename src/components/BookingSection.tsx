@@ -12,7 +12,16 @@ export interface ConfirmedBookingView {
   date: string;
   time: string;
   clientName: string;
-  paymentStatus?: 'not_required' | 'pending' | 'paid';
+  paymentStatus?: 'not_required' | 'pending' | 'paid' | 'zelle_pending';
+}
+
+type PaymentChoice = 'shop' | 'card' | 'zelle';
+
+interface ZelleInfo {
+  recipient: string;
+  name: string | null;
+  amount: number;
+  memo: string;
 }
 
 interface BookingSectionProps {
@@ -76,7 +85,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [clientName, setClientName] = useState<string>('');
   const [clientPhone, setClientPhone] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [submitMode, setSubmitMode] = useState<'online' | 'shop'>('online');
+  const [submitMode, setSubmitMode] = useState<PaymentChoice>('card');
+  const [zelleEnabled, setZelleEnabled] = useState(false);
+  const [zelleInfo, setZelleInfo] = useState<ZelleInfo | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBookingView | null>(null);
   const [paymentsMode, setPaymentsMode] = useState<'off' | 'test' | 'live'>('off');
@@ -89,6 +101,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.payments === 'test' || data?.payments === 'live') setPaymentsMode(data.payments);
+        if (data?.zelle === 'on') setZelleEnabled(true);
       })
       .catch(() => {});
   }, []);
@@ -181,9 +194,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     };
   }, [selectedDate, refreshTrigger, slotsReload, t.booking.noSlots]);
 
-  const handleSubmit = async (e: React.FormEvent, payOnline = paymentsMode !== 'off') => {
+  const handleSubmit = async (
+    e: React.FormEvent,
+    method: PaymentChoice = paymentsMode !== 'off' ? 'card' : 'shop',
+  ) => {
+    const payOnline = method === 'card';
     e.preventDefault();
-    setSubmitMode(payOnline ? 'online' : 'shop');
+    setSubmitMode(method);
+    setZelleInfo(null);
     setFormError(null);
     setPaymentNotice(null);
 
@@ -206,6 +224,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           clientPhone: clientPhone.trim(),
           language: lang,
           payOnline,
+          paymentMethod: method,
         }),
       });
       const data = await res.json();
@@ -225,6 +244,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         window.location.href = data.checkoutUrl;
         return;
       }
+      if (data.zelle) setZelleInfo(data.zelle);
       setConfirmed(data.booking);
     } catch {
       setFormError(t.booking.validationError);
@@ -233,8 +253,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
   };
 
+  const copyText = (key: string, value: string) => {
+    navigator.clipboard?.writeText(value).then(
+      () => {
+        setCopied(key);
+        window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+      },
+      () => {},
+    );
+  };
+
   const handleReset = () => {
     setConfirmed(null);
+    setZelleInfo(null);
     setClientName('');
     setClientPhone('');
     setFormError(null);
@@ -277,6 +308,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <p className="text-sm sm:text-base text-[#E8C56E]/80">
                   {t.booking.successSubtitle}
                 </p>
+                {confirmed.paymentStatus === 'zelle_pending' && (
+                  <p className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full border border-[#A970FF]/50 bg-[#6D1ED4]/20 text-xs font-semibold text-[#E9DCFF]">
+                    {t.booking.zelleAwaiting} · ${confirmed.price}
+                  </p>
+                )}
                 {confirmed.paymentStatus === 'paid' && (
                   <p className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full border border-emerald-400/40 bg-emerald-950/40 text-xs font-semibold text-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -308,6 +344,38 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   {STUDIO_INFO.address}
                 </div>
               </div>
+
+              {confirmed.paymentStatus === 'zelle_pending' && zelleInfo && (
+                <div className="rounded-lg border border-[#A970FF]/50 bg-[#6D1ED4]/12 p-5 text-left space-y-3">
+                  <div className="flex items-center gap-2 text-[#E9DCFF] font-semibold">
+                    <span className="w-6 h-6 rounded-full bg-[#6D1ED4] text-white text-xs font-bold flex items-center justify-center">Z</span>
+                    {t.booking.zelleTitle}
+                  </div>
+                  {(
+                    [
+                      ['amount', t.booking.zelleAmountLabel, `$${zelleInfo.amount}`],
+                      ['recipient', t.booking.zelleRecipientLabel, zelleInfo.recipient],
+                      ...(zelleInfo.name ? [['name', t.booking.zelleNameLabel, zelleInfo.name]] : []),
+                      ['memo', t.booking.zelleMemoLabel, zelleInfo.memo],
+                    ] as [string, string, string][]
+                  ).map(([key, label, value]) => (
+                    <div key={key} className="flex items-center justify-between gap-3 text-sm border-t border-[#A970FF]/20 pt-3">
+                      <span className="text-[#CDB8F5]">{label}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono font-semibold text-white tabular-nums break-all text-right">{value}</span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(key, key === 'amount' ? String(zelleInfo.amount) : value)}
+                          className="text-xs px-2 py-1 rounded border border-[#A970FF]/50 text-[#E9DCFF] hover:bg-[#6D1ED4]/40 cursor-pointer whitespace-nowrap"
+                        >
+                          {copied === key ? t.booking.copiedBtn : t.booking.copyBtn}
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                  <p className="text-xs text-[#CDB8F5] leading-relaxed pt-1">{t.booking.zelleNote}</p>
+                </div>
+              )}
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <a
@@ -544,7 +612,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
               )}
 
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#D4AF37]/15">
+              <div className={`pt-2 flex flex-col ${paymentsMode !== 'off' && zelleEnabled ? '' : 'sm:flex-row sm:items-center'} justify-between gap-4 border-t border-[#D4AF37]/15`}>
                 <div className="text-sm text-[#E8C56E]/80 font-mono tabular-nums">
                   {SERVICES[selectedService].names[lang]} ·{' '}
                   <span className="text-[#FCE7A2] font-semibold">
@@ -552,26 +620,42 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </span>
                   {selectedTime ? ` · ${selectedDate} ${selectedTime}` : ''}
                 </div>
-                {paymentsMode !== 'off' ? (
-                  <div className="flex flex-col-reverse sm:flex-row gap-3 w-full sm:w-auto">
+                {paymentsMode !== 'off' || zelleEnabled ? (
+                  <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-3 w-full sm:w-auto sm:self-end">
                     <button
                       type="button"
-                      onClick={(e) => handleSubmit(e, false)}
+                      onClick={(e) => handleSubmit(e, 'shop')}
                       disabled={submitting || !selectedTime}
                       className="px-6 py-3.5 rounded-md text-sm font-semibold btn-gold-outline whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                     >
                       {submitting && submitMode === 'shop' ? t.booking.submittingBtn : t.booking.payAtShopBtn}
                     </button>
-                    <button
-                      type="submit"
-                      disabled={submitting || !selectedTime}
-                      className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2"
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      {submitting && submitMode === 'online'
-                        ? t.booking.redirectingToPayment
-                        : `${t.booking.payBtn} · $${SERVICES[selectedService].price}`}
-                    </button>
+                    {zelleEnabled && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleSubmit(e, 'zelle')}
+                        disabled={submitting || !selectedTime}
+                        className="px-6 py-3.5 rounded-md text-sm font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2 border border-[#A970FF]/60 bg-[#6D1ED4]/20 text-[#E9DCFF] hover:bg-[#6D1ED4]/35 transition-colors"
+                      >
+                        <span className="font-bold text-[#C9A6FF]" aria-hidden="true">Z</span>
+                        {submitting && submitMode === 'zelle'
+                          ? t.booking.submittingBtn
+                          : `${t.booking.zelleBtn} · $${SERVICES[selectedService].price}`}
+                      </button>
+                    )}
+                    {paymentsMode !== 'off' && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleSubmit(e, 'card')}
+                        disabled={submitting || !selectedTime}
+                        className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2"
+                      >
+                        <CreditCard className="w-4 h-4" />
+                        {submitting && submitMode === 'card'
+                          ? t.booking.redirectingToPayment
+                          : `${t.booking.payBtn} · $${SERVICES[selectedService].price}`}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <button

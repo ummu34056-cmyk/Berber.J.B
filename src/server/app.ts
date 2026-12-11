@@ -25,7 +25,8 @@ import {
   SERVICES,
 } from '../lib/bookingStore.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
-import { isEmailEnabled, sendPaidBookingEmails } from './email.ts';
+import { isEmailEnabled, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
+import { isZelleEnabled, zelleInstructions } from './zelle.ts';
 import {
   createCheckoutSession,
   expireCheckoutSession,
@@ -276,6 +277,7 @@ export function createApp(): Express {
       storage: getStorageKind(),
       payments: getStripeMode(),
       emails: isEmailEnabled() ? 'on' : 'off',
+      zelle: isZelleEnabled() ? 'on' : 'off',
     });
   });
 
@@ -295,7 +297,8 @@ export function createApp(): Express {
 
   // Create online booking endpoint
   app.post('/api/bookings', async (req, res) => {
-    const { serviceId, date, time, clientName, clientPhone, language, payOnline } = req.body ?? {};
+    const { serviceId, date, time, clientName, clientPhone, language, payOnline, paymentMethod } = req.body ?? {};
+    const payByZelle = paymentMethod === 'zelle' && isZelleEnabled();
     if (
       typeof serviceId !== 'string' ||
       typeof date !== 'string' ||
@@ -320,7 +323,8 @@ export function createApp(): Express {
         clientPhone,
         language: lang,
         // Online payment only when Stripe is configured and the client chose it.
-        holdForPayment: isStripeEnabled() && payOnline === true,
+        holdForPayment: !payByZelle && isStripeEnabled() && (payOnline === true || paymentMethod === 'card'),
+        payByZelle,
       });
     } catch (err) {
       console.error('Booking error:', err);
@@ -351,6 +355,15 @@ export function createApp(): Express {
         await releasePendingBooking(booking);
         res.status(502).json({ error: 'Online payment is unavailable right now. Please try again or message us on WhatsApp.', code: 'PAYMENT_UNAVAILABLE' });
       }
+      return;
+    }
+
+    if (booking.paymentStatus === 'zelle_pending') {
+      await sendZelleBookingEmail(booking);
+      res.status(201).json({
+        booking: bookingView(booking, lang),
+        zelle: zelleInstructions(booking.price, booking.referenceCode),
+      });
       return;
     }
 

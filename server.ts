@@ -28,7 +28,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`КАЙЧЫ Barbershop server listening on http://0.0.0.0:${PORT}`);
+    console.log(`996 Barbershop server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -128,25 +128,34 @@ ${row(t.ref, escapeHtml(b.referenceCode))}
   return { subject: t.subject(b.referenceCode), html, text };
 }
 
-function shopEmail(b: BookingRecord, clientEmail: string | null): { subject: string; html: string; text: string } {
+function shopEmail(
+  b: BookingRecord,
+  clientEmail: string | null,
+  kind: 'paid' | 'zelle' = 'paid',
+): { subject: string; html: string; text: string } {
   const service = SERVICES[b.serviceId]?.names.ru ?? b.serviceId;
   const lines: [string, string][] = [
     ['Услуга', service],
     ['Дата', b.date],
     ['Время', b.time],
-    ['Оплачено', `$${b.price}`],
+    kind === 'zelle'
+      ? ['Оплата', `Zelle — $${b.price}, проверьте перевод с комментарием ${b.referenceCode}`]
+      : ['Оплачено', `$${b.price}`],
     ['Клиент', b.clientName],
     ['Телефон', b.clientPhone],
     ['Email', clientEmail || '—'],
     ['Номер брони', b.referenceCode],
   ];
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1a1612">
-<h2 style="margin:0 0 12px">Новая оплаченная запись</h2>
+<h2 style="margin:0 0 12px">${kind === 'zelle' ? 'Новая запись — оплата через Zelle' : 'Новая оплаченная запись'}</h2>
 <table cellpadding="6" style="border-collapse:collapse">${lines
     .map(([k, v]) => `<tr><td style="color:#8a7f6e">${k}</td><td><b>${escapeHtml(v)}</b></td></tr>`)
     .join('')}</table></div>`;
   return {
-    subject: `Новая запись: ${service}, ${b.date} ${b.time} — $${b.price}`,
+    subject:
+      kind === 'zelle'
+        ? `Zelle: проверьте перевод $${b.price} — ${service}, ${b.date} ${b.time} (${b.referenceCode})`
+        : `Новая запись: ${service}, ${b.date} ${b.time} — $${b.price}`,
     html,
     text: lines.map(([k, v]) => `${k}: ${v}`).join('\n'),
   };
@@ -207,4 +216,17 @@ export async function sendPaidBookingEmails(
   }
   await Promise.all(tasks);
   return result;
+}
+
+/** Tell the shop about a booking the client will pay by Zelle. Never throws. */
+export async function sendZelleBookingEmail(booking: BookingRecord): Promise<'sent' | 'skipped' | 'failed'> {
+  const shopTo = process.env.NOTIFY_EMAIL?.trim();
+  if (!isEmailEnabled() || !shopTo || !EMAIL_RE.test(shopTo)) return 'skipped';
+  try {
+    await sendEmail(shopTo, shopEmail(booking, null, 'zelle'));
+    return 'sent';
+  } catch (err) {
+    console.error('Zelle shop e-mail failed:', err);
+    return 'failed';
+  }
 }
