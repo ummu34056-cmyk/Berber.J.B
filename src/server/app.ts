@@ -1,4 +1,4 @@
-import express, { type Express } from 'express';
+import express, { type Express, type Request } from 'express';
 import {
   Content,
   FunctionDeclaration,
@@ -10,8 +10,13 @@ import {
 } from '@google/genai';
 import {
   createBooking,
+  attachPaymentSession,
+  getBooking,
   getDayAvailability,
   getStorageKind,
+  markBookingPaid,
+  releasePendingBooking,
+  type BookingRecord,
   getTodayChicagoDate,
   LangCode,
   ServiceId,
@@ -19,6 +24,14 @@ import {
   SERVICES,
 } from '../lib/bookingStore.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
+import {
+  createCheckoutSession,
+  expireCheckoutSession,
+  getStripeMode,
+  isStripeEnabled,
+  retrieveCheckoutSession,
+  type CheckoutSession,
+} from './stripe.ts';
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -206,13 +219,61 @@ function buildConfigForModel(
   };
 }
 
+function getOrigin(req: Request): string {
+  const configured = process.env.APP_URL?.trim();
+  if (configured && /^https?:\/\//.test(configured)) return configured.replace(/\/+$/, '');
+  const proto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0] || req.protocol || 'https';
+  const host = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0] || req.headers.host;
+  return `${proto}://${host}`;
+}
+
+function bookingView(record: BookingRecord, lang: LangCode) {
+  return { ...record, serviceName: SERVICES[record.serviceId]?.names[lang] ?? record.serviceId };
+}
+
+/** Find the booking a Checkout session was created for. */
+async function bookingForSession(sessionId: string) {
+  const session = await retrieveCheckoutSession(sessionId);
+  const { bookingId, date, time } = session.metadata ?? {};
+  const booking = bookingId && date && time ? await getBooking(date, time, bookingId) : null;
+  return { session, booking };
+}
+
+/** Rebuild a booking from the session metadata (used when the slot hold has expired). */
+function bookingFromSession(session: CheckoutSession): BookingRecord | null {
+  const m = session.metadata ?? {};
+  if (!m.bookingId || !m.date || !m.time || !(SERVICE_IDS as readonly string[]).includes(m.serviceId)) {
+    return null;
+  }
+  return {
+    id: m.bookingId,
+    referenceCode: m.referenceCode || '',
+    serviceId: m.serviceId as ServiceId,
+    price: Number(m.price) || SERVICES[m.serviceId as ServiceId].price,
+    date: m.date,
+    time: m.time,
+    clientName: m.clientName || '',
+    clientPhone: m.clientPhone || '',
+    language: m.language === 'ru' || m.language === 'en' ? m.language : 'ky',
+    createdAt: m.createdAt || new Date().toISOString(),
+    paymentStatus: 'pending',
+    stripeSessionId: session.id,
+  };
+}
+
 export function createApp(): Express {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, studio: 'КАЙЧЫ', city: 'Schaumburg', storage: getStorageKind() });
+    res.json({
+      ok: true,
+      studio: 'КАЙЧЫ',
+      city: 'Schaumburg',
+      storage: getStorageKind(),
+      payments: getStripeMode(),
+    });
   });
 
   // Live availability endpoint
@@ -255,6 +316,7 @@ export function createApp(): Express {
         clientName,
         clientPhone,
         language: lang,
+        holdForPayment: isStripeEnabled(),
       });
     } catch (err) {
       console.error('Booking error:', err);
@@ -268,12 +330,83 @@ export function createApp(): Express {
       return;
     }
 
-    res.status(201).json({
-      booking: {
-        ...result.booking,
-        serviceName: SERVICES[result.booking.serviceId].names[lang],
-      },
-    });
+    const booking = result.booking;
+
+    // Online payment: send the client to Stripe Checkout; the slot is held meanwhile.
+    if (booking.paymentStatus === 'pending') {
+      try {
+        const session = await createCheckoutSession(
+          booking,
+          SERVICES[booking.serviceId].names[lang],
+          getOrigin(req),
+        );
+        await attachPaymentSession(booking, session.id);
+        res.status(201).json({ booking: bookingView(booking, lang), checkoutUrl: session.url });
+      } catch (err) {
+        console.error('Stripe checkout error:', err);
+        await releasePendingBooking(booking);
+        res.status(502).json({ error: 'Online payment is unavailable right now. Please try again or message us on WhatsApp.', code: 'PAYMENT_UNAVAILABLE' });
+      }
+      return;
+    }
+
+    res.status(201).json({ booking: bookingView(booking, lang) });
+  });
+
+  // Called after returning from Stripe Checkout: confirms a paid booking.
+  app.get('/api/payments/confirm', async (req, res) => {
+    const sessionId = typeof req.query.session_id === 'string' ? req.query.session_id : '';
+    const lang: LangCode = req.query.lang === 'ru' || req.query.lang === 'en' ? req.query.lang : 'ky';
+    if (!isStripeEnabled() || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+      res.status(400).json({ error: 'Invalid payment session.' });
+      return;
+    }
+    try {
+      const { session, booking } = await bookingForSession(sessionId);
+      if (session.payment_status !== 'paid') {
+        res.json({ status: 'unpaid', booking: booking ? bookingView(booking, lang) : null });
+        return;
+      }
+      if (booking?.paymentStatus === 'paid') {
+        res.json({ status: 'paid', booking: bookingView(booking, lang) });
+        return;
+      }
+      // If the hold expired, rebuild the booking and take the slot again when it is still free.
+      const toConfirm = booking ?? bookingFromSession(session);
+      const paid = toConfirm ? await markBookingPaid(toConfirm, session.id) : null;
+      if (!paid) {
+        res.status(409).json({ status: 'conflict', error: 'Payment received, but this time was taken meanwhile. Please contact us on WhatsApp.' });
+        return;
+      }
+      res.json({ status: 'paid', booking: bookingView(paid, lang) });
+    } catch (err) {
+      console.error('Payment confirm error:', err);
+      res.status(502).json({ error: 'Unable to check the payment right now.' });
+    }
+  });
+
+  // Called when the client cancels on the Stripe page: frees the held slot.
+  app.post('/api/payments/cancel', async (req, res) => {
+    const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId : '';
+    if (!isStripeEnabled() || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+      res.status(400).json({ error: 'Invalid payment session.' });
+      return;
+    }
+    try {
+      const { session, booking } = await bookingForSession(sessionId);
+      if (session.payment_status === 'paid') {
+        res.json({ status: 'paid' });
+        return;
+      }
+      await expireCheckoutSession(session.id);
+      if (booking && booking.stripeSessionId === session.id) {
+        await releasePendingBooking(booking);
+      }
+      res.json({ status: 'cancelled' });
+    } catch (err) {
+      console.error('Payment cancel error:', err);
+      res.status(502).json({ error: 'Unable to cancel the payment right now.' });
+    }
   });
 
   // Trilingual Gemini AI Concierge endpoint

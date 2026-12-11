@@ -12,6 +12,7 @@ export interface ConfirmedBookingView {
   date: string;
   time: string;
   clientName: string;
+  paymentStatus?: 'not_required' | 'pending' | 'paid';
 }
 
 interface BookingSectionProps {
@@ -77,6 +78,67 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBookingView | null>(null);
+  const [paymentsMode, setPaymentsMode] = useState<'off' | 'test' | 'live'>('off');
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [slotsReload, setSlotsReload] = useState(0);
+
+  // Is online payment (Stripe) switched on?
+  useEffect(() => {
+    fetch('/api/health')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.payments === 'test' || data?.payments === 'live') setPaymentsMode(data.payments);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Back from Stripe Checkout: confirm the payment, or free the slot if cancelled.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    const sessionId = params.get('session_id');
+    if (!payment || !sessionId) return;
+
+    const cleanUrl = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payment');
+      url.searchParams.delete('session_id');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    };
+
+    if (payment === 'success') {
+      setPaymentNotice(t.booking.paymentChecking);
+      fetch(`/api/payments/confirm?session_id=${encodeURIComponent(sessionId)}&lang=${lang}`)
+        .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+        .then(({ ok, data }) => {
+          if (ok && data.status === 'paid' && data.booking) {
+            setConfirmed(data.booking);
+            setPaymentNotice(null);
+          } else {
+            setPaymentNotice(data.error || t.booking.paymentFailed);
+          }
+        })
+        .catch(() => setPaymentNotice(t.booking.paymentFailed))
+        .finally(() => {
+          cleanUrl();
+          setSlotsReload((n) => n + 1);
+        });
+    } else if (payment === 'cancel') {
+      fetch('/api/payments/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+      })
+        .catch(() => {})
+        .finally(() => {
+          setPaymentNotice(t.booking.paymentCancelled);
+          cleanUrl();
+          setSlotsReload((n) => n + 1);
+        });
+    }
+    // Run once on page load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (preselectedSlot) {
@@ -116,11 +178,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     return () => {
       active = false;
     };
-  }, [selectedDate, refreshTrigger, t.booking.noSlots]);
+  }, [selectedDate, refreshTrigger, slotsReload, t.booking.noSlots]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setPaymentNotice(null);
 
     if (!selectedTime || clientName.trim().length < 2 || clientPhone.trim().length < 6) {
       setFormError(t.booking.validationError);
@@ -128,6 +191,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
 
     setSubmitting(true);
+    let redirecting = false;
     try {
       const res = await fetch('/api/bookings', {
         method: 'POST',
@@ -151,11 +215,18 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         }
         return;
       }
+      if (data.checkoutUrl) {
+        // Keep the button in its busy state while the browser leaves for Stripe.
+        redirecting = true;
+        setPaymentNotice(t.booking.redirectingToPayment);
+        window.location.href = data.checkoutUrl;
+        return;
+      }
       setConfirmed(data.booking);
     } catch {
       setFormError(t.booking.validationError);
     } finally {
-      setSubmitting(false);
+      if (!redirecting) setSubmitting(false);
     }
   };
 
@@ -203,6 +274,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <p className="text-sm sm:text-base text-[#E8C56E]/80">
                   {t.booking.successSubtitle}
                 </p>
+                {confirmed.paymentStatus === 'paid' && (
+                  <p className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full border border-emerald-400/40 bg-emerald-950/40 text-xs font-semibold text-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {t.booking.paymentPaid} · ${confirmed.price}
+                  </p>
+                )}
               </div>
 
               <div className="rounded-lg border border-[#D4AF37]/25 bg-[#070707] p-5 text-left space-y-3">
@@ -442,6 +519,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
               </div>
 
+              {paymentNotice && !formError && (
+                <div
+                  role="status"
+                  className="p-3.5 rounded-md border border-[#D4AF37]/35 bg-[#D4AF37]/8 text-sm text-[#FCE7A2]"
+                >
+                  {paymentNotice}
+                </div>
+              )}
+
+              {paymentsMode === 'test' && (
+                <p className="text-xs text-[#B69347] leading-relaxed">{t.booking.testModeNote}</p>
+              )}
+
               {formError && (
                 <div
                   role="alert"
@@ -464,7 +554,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   disabled={submitting || !selectedTime}
                   className="px-7 py-3.5 rounded-md text-sm font-semibold btn-gold-primary whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                 >
-                  {submitting ? t.booking.submittingBtn : t.booking.confirmBtn}
+                  {submitting
+                    ? paymentsMode !== 'off'
+                      ? t.booking.redirectingToPayment
+                      : t.booking.submittingBtn
+                    : paymentsMode !== 'off'
+                      ? `${t.booking.payBtn} · $${SERVICES[selectedService].price}`
+                      : t.booking.confirmBtn}
                 </button>
               </div>
             </form>

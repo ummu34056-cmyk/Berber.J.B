@@ -31,6 +31,9 @@ export interface BookingRecord {
   clientPhone: string;
   language: LangCode;
   createdAt: string;
+  /** not_required: confirmed without online payment; pending: waiting for Stripe; paid: paid online. */
+  paymentStatus?: 'not_required' | 'pending' | 'paid';
+  stripeSessionId?: string;
 }
 
 export interface SlotAvailability {
@@ -144,13 +147,19 @@ function createInitialBookings(): BookingRecord[] {
 
 const KEY_PREFIX = 'kaichy';
 const SLOT_TTL_SECONDS = 60 * 60 * 24 * 120;
+/** An unpaid booking holds its slot this long (Stripe Checkout sessions expire after 30 min). */
+export const PENDING_TTL_SECONDS = 60 * 35;
 
 interface BookingStorage {
   kind: 'redis' | 'memory';
   /** Bookings for the given date and times (missing entries = free slots). */
   getTakenTimes(date: string, times: string[]): Promise<Set<string>>;
   /** Atomically claim a slot. Returns false if it is already taken. */
-  claimSlot(record: BookingRecord): Promise<boolean>;
+  claimSlot(record: BookingRecord, ttlSeconds: number): Promise<boolean>;
+  getSlot(date: string, time: string): Promise<BookingRecord | null>;
+  /** Overwrite an existing slot (only if it still exists). */
+  updateSlot(record: BookingRecord, ttlSeconds: number): Promise<boolean>;
+  releaseSlot(date: string, time: string): Promise<void>;
   nextSequence(): Promise<number>;
 }
 
@@ -191,16 +200,39 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
       ]);
       return new Set(times.filter((_t, i) => values[i] !== null));
     },
-    async claimSlot(record) {
+    async claimSlot(record, ttlSeconds) {
       const result = await command<string | null>([
         'SET',
         slotKey(record.date, record.time),
         JSON.stringify(record),
         'NX',
         'EX',
-        SLOT_TTL_SECONDS,
+        ttlSeconds,
       ]);
       return result === 'OK';
+    },
+    async getSlot(date, time) {
+      const raw = await command<string | null>(['GET', slotKey(date, time)]);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw) as BookingRecord;
+      } catch {
+        return null;
+      }
+    },
+    async updateSlot(record, ttlSeconds) {
+      const result = await command<string | null>([
+        'SET',
+        slotKey(record.date, record.time),
+        JSON.stringify(record),
+        'XX',
+        'EX',
+        ttlSeconds,
+      ]);
+      return result === 'OK';
+    },
+    async releaseSlot(date, time) {
+      await command<number>(['DEL', slotKey(date, time)]);
     },
     async nextSequence() {
       return command<number>(['INCR', `${KEY_PREFIX}:refseq`]);
@@ -209,21 +241,44 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
 }
 
 function createMemoryStorage(): BookingStorage {
-  const slots = new Map<string, BookingRecord>();
+  const slots = new Map<string, { record: BookingRecord; expiresAt: number }>();
   for (const seed of createInitialBookings()) {
-    slots.set(slotKey(seed.date, seed.time), seed);
+    slots.set(slotKey(seed.date, seed.time), {
+      record: { ...seed, paymentStatus: 'not_required' },
+      expiresAt: Date.now() + SLOT_TTL_SECONDS * 1000,
+    });
   }
   let sequence = slots.size;
+  const live = (key: string) => {
+    const entry = slots.get(key);
+    if (entry && entry.expiresAt <= Date.now()) {
+      slots.delete(key);
+      return undefined;
+    }
+    return entry;
+  };
   return {
     kind: 'memory',
     async getTakenTimes(date, times) {
-      return new Set(times.filter((t) => slots.has(slotKey(date, t))));
+      return new Set(times.filter((t) => live(slotKey(date, t))));
     },
-    async claimSlot(record) {
+    async claimSlot(record, ttlSeconds) {
       const key = slotKey(record.date, record.time);
-      if (slots.has(key)) return false;
-      slots.set(key, record);
+      if (live(key)) return false;
+      slots.set(key, { record, expiresAt: Date.now() + ttlSeconds * 1000 });
       return true;
+    },
+    async getSlot(date, time) {
+      return live(slotKey(date, time))?.record ?? null;
+    },
+    async updateSlot(record, ttlSeconds) {
+      const key = slotKey(record.date, record.time);
+      if (!live(key)) return false;
+      slots.set(key, { record, expiresAt: Date.now() + ttlSeconds * 1000 });
+      return true;
+    },
+    async releaseSlot(date, time) {
+      slots.delete(slotKey(date, time));
     },
     async nextSequence() {
       sequence += 1;
@@ -305,6 +360,8 @@ export interface CreateBookingInput {
   clientName: string;
   clientPhone: string;
   language?: LangCode;
+  /** Hold the slot for a short time until the online payment is completed. */
+  holdForPayment?: boolean;
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<{
@@ -315,7 +372,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
   errorCode: 'INVALID_INPUT' | 'SLOT_UNAVAILABLE' | 'INVALID_DATE';
   message: string;
 }> {
-  const { serviceId, date, time, clientName, clientPhone, language = 'ky' } = input;
+  const { serviceId, date, time, clientName, clientPhone, language = 'ky', holdForPayment = false } = input;
 
   if (!SERVICES[serviceId]) {
     return { ok: false, errorCode: 'INVALID_INPUT', message: 'Invalid service selected.' };
@@ -348,12 +405,49 @@ export async function createBooking(input: CreateBookingInput): Promise<{
     clientPhone: trimmedPhone,
     language,
     createdAt: new Date().toISOString(),
+    paymentStatus: holdForPayment ? 'pending' : 'not_required',
   };
 
-  if (!(await store.claimSlot(record))) {
+  if (!(await store.claimSlot(record, holdForPayment ? PENDING_TTL_SECONDS : SLOT_TTL_SECONDS))) {
     return { ok: false, errorCode: 'SLOT_UNAVAILABLE', message: 'Selected time slot is unavailable.' };
   }
   return { ok: true, booking: record };
+}
+
+/** The booking stored for a slot, if its id matches (null if it expired or was replaced). */
+export async function getBooking(date: string, time: string, id: string): Promise<BookingRecord | null> {
+  if (!isValidDateStr(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const record = await getStorage().getSlot(date, time);
+  return record && record.id === id ? record : null;
+}
+
+/** Remember the Stripe Checkout session of a pending booking (keeps the short hold). */
+export async function attachPaymentSession(record: BookingRecord, sessionId: string): Promise<void> {
+  await getStorage().updateSlot({ ...record, stripeSessionId: sessionId }, PENDING_TTL_SECONDS);
+}
+
+/**
+ * Confirm a booking once its payment succeeded: the slot is kept for good.
+ * Returns null if the hold expired and someone else has taken the slot since.
+ */
+export async function markBookingPaid(
+  record: BookingRecord,
+  sessionId: string,
+): Promise<BookingRecord | null> {
+  const paid: BookingRecord = { ...record, paymentStatus: 'paid', stripeSessionId: sessionId };
+  const store = getStorage();
+  const current = await store.getSlot(record.date, record.time);
+  if (current && current.id === record.id) {
+    if (await store.updateSlot(paid, SLOT_TTL_SECONDS)) return paid;
+  }
+  // The hold expired before confirmation: claim the slot again if it is still free.
+  return (await store.claimSlot(paid, SLOT_TTL_SECONDS)) ? paid : null;
+}
+
+/** Free the slot of a booking whose payment was cancelled. */
+export async function releasePendingBooking(record: BookingRecord): Promise<void> {
+  if (record.paymentStatus !== 'pending') return;
+  await getStorage().releaseSlot(record.date, record.time);
 }
 
 export function getTodayChicagoDate(): string {

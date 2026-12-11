@@ -116,6 +116,13 @@ export interface TranslationBundle {
     sendWhatsApp: string;
     todayTag: string;
     tomorrowTag: string;
+    payBtn: string;
+    redirectingToPayment: string;
+    paymentChecking: string;
+    paymentPaid: string;
+    paymentCancelled: string;
+    paymentFailed: string;
+    testModeNote: string;
   };
   gallery: {
     kicker: string;
@@ -321,6 +328,13 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'WhatsAppка жөнөтүү',
       todayTag: 'Бүгүн',
       tomorrowTag: 'Эртең',
+      payBtn: 'Жазылуу жана төлөө',
+      redirectingToPayment: 'Төлөм бетине өтүүдө...',
+      paymentChecking: 'Төлөм текшерилүүдө...',
+      paymentPaid: 'Онлайн төлөндү',
+      paymentCancelled: 'Төлөм жокко чыгарылды, убакыт кайра бошоду. Башка убакыт тандасаңыз болот.',
+      paymentFailed: 'Төлөмдү текшерүү мүмкүн болгон жок. WhatsApp аркылуу жазыңыз: +1 (312) 909-3646.',
+      testModeNote: 'Тесттик төлөм (Stripe sandbox): 4242 4242 4242 4242 картасын, келечектеги каалаган мөөнөттү жана каалаган CVC колдонуңуз.',
     },
     gallery: {
       kicker: 'Instagram галерея',
@@ -566,6 +580,13 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'Отправить в WhatsApp',
       todayTag: 'Сегодня',
       tomorrowTag: 'Завтра',
+      payBtn: 'Записаться и оплатить',
+      redirectingToPayment: 'Переходим к оплате...',
+      paymentChecking: 'Проверяем оплату...',
+      paymentPaid: 'Оплачено онлайн',
+      paymentCancelled: 'Оплата отменена, время снова свободно. Можно выбрать другое время.',
+      paymentFailed: 'Не удалось проверить оплату. Напишите нам в WhatsApp: +1 (312) 909-3646.',
+      testModeNote: 'Тестовая оплата (Stripe sandbox): карта 4242 4242 4242 4242, любой будущий срок и любой CVC.',
     },
     gallery: {
       kicker: 'Галерея Instagram',
@@ -811,6 +832,13 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       sendWhatsApp: 'Send to WhatsApp',
       todayTag: 'Today',
       tomorrowTag: 'Tomorrow',
+      payBtn: 'Book & pay',
+      redirectingToPayment: 'Redirecting to payment...',
+      paymentChecking: 'Checking your payment...',
+      paymentPaid: 'Paid online',
+      paymentCancelled: 'Payment cancelled — the time is free again. You can pick another time.',
+      paymentFailed: 'We could not check the payment. Please message us on WhatsApp: +1 (312) 909-3646.',
+      testModeNote: 'Test payment (Stripe sandbox): use card 4242 4242 4242 4242, any future expiry date and any CVC.',
     },
     gallery: {
       kicker: 'Instagram Gallery',
