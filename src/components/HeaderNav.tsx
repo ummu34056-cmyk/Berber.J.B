@@ -50,11 +50,11 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
             <Scissors className="w-4 h-4" />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-display text-lg font-bold tracking-[0.14em] text-[#F6F1E7] whitespace-nowrap">
-              КАЙЧЫ
+            <span className="font-display text-xl font-bold tracking-[0.12em] text-[#F6F1E7] whitespace-nowrap">
+              996
             </span>
-            <span className="text-[9px] font-mono tracking-[0.22em] text-[#DFB456] mt-1 whitespace-nowrap">
-              BARBER · SCHAUMBURG
+            <span className="text-[9px] font-mono tracking-[0.3em] text-[#DFB456] mt-1 whitespace-nowrap">
+              BARBERSHOP
             </span>
           </span>
         </a>

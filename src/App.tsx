@@ -863,7 +863,7 @@ export default function App() {
               <LogoEmblem className="w-7 h-7 shrink-0" />
               <div>
                 <div className="font-display text-lg font-bold tracking-[0.14em] text-gold-gradient">
-                  КАЙЧЫ
+                  996 BARBERSHOP
                 </div>
                 <div className="text-xs text-[#A59A8A]">
                   {t.footer.masterCredit} · {t.footer.city}
