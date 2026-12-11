@@ -17,6 +17,7 @@ import {
   ServiceId,
   SERVICES,
 } from '../lib/bookingStore.ts';
+import { fallbackConciergeReply } from './fallbackConcierge.ts';
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -278,13 +279,6 @@ export function createApp(): Express {
   // Trilingual Gemini AI Concierge endpoint
   app.post('/api/chat', async (req, res) => {
     const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({
-        error:
-          'GEMINI_API_KEY is not configured. Please add it in Settings > Secrets.',
-      });
-      return;
-    }
 
     const { message, history = [], uiLanguage = 'ky' } = req.body ?? {};
     if (typeof message !== 'string' || !message.trim()) {
@@ -296,6 +290,18 @@ export function createApp(): Express {
       uiLanguage === 'ru' || uiLanguage === 'en' || uiLanguage === 'ky'
         ? uiLanguage
         : 'ky';
+
+    // Without a Gemini key, answer with the rule-based concierge.
+    if (!ai) {
+      try {
+        const fallback = await fallbackConciergeReply(message.trim(), lang);
+        res.json({ ...fallback, createdBooking: null, source: 'rules' });
+      } catch (err) {
+        console.error('Fallback concierge error:', err);
+        res.status(500).json({ error: 'Unable to answer right now.' });
+      }
+      return;
+    }
 
     const safeHistory: Content[] = Array.isArray(history)
       ? history
@@ -480,12 +486,17 @@ export function createApp(): Express {
       });
     } catch (err: unknown) {
       const status = getErrorStatus(err);
-      const errMessage = extractCleanErrorMessage(err);
-      console.error('Gemini API error:', status, errMessage);
-      res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: errMessage,
-        code: status === 429 ? 'QUOTA_EXCEEDED' : 'UPSTREAM_ERROR',
-      });
+      console.error('Gemini API error:', status, extractCleanErrorMessage(err));
+      // Gemini unavailable (quota, outage, bad key): answer with the rules instead.
+      try {
+        const fallback = await fallbackConciergeReply(message.trim(), lang);
+        res.json({ ...fallback, createdBooking: null, source: 'rules' });
+      } catch {
+        res.status(status >= 400 && status < 600 ? status : 500).json({
+          error: extractCleanErrorMessage(err),
+          code: status === 429 ? 'QUOTA_EXCEEDED' : 'UPSTREAM_ERROR',
+        });
+      }
     }
   });
 
