@@ -98,7 +98,7 @@ function createInitialBookings(): BookingRecord[] {
   return [
     {
       id: 'seed-1',
-      referenceCode: 'KC-1042',
+      referenceCode: '996-1042',
       serviceId: 'haircut',
       price: 35,
       date: today,
@@ -110,7 +110,7 @@ function createInitialBookings(): BookingRecord[] {
     },
     {
       id: 'seed-2',
-      referenceCode: 'KC-1043',
+      referenceCode: '996-1043',
       serviceId: 'skinFade',
       price: 40,
       date: today,
@@ -122,7 +122,7 @@ function createInitialBookings(): BookingRecord[] {
     },
     {
       id: 'seed-3',
-      referenceCode: 'KC-1044',
+      referenceCode: '996-1044',
       serviceId: 'haircut',
       price: 35,
       date: tomorrow,
@@ -396,7 +396,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
   const numericSuffix = 1050 + (await store.nextSequence());
   const record: BookingRecord = {
     id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    referenceCode: `KC-${numericSuffix}`,
+    referenceCode: `996-${numericSuffix}`,
     serviceId,
     price: SERVICES[serviceId].price,
     date,
