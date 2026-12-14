@@ -1,3 +1,4 @@
+import {lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
@@ -15,4 +16,15 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-createRoot(document.getElementById('root')!).render(<App />);
+const AdminPanel = lazy(() => import('./admin/AdminPanel.tsx'));
+const isAdmin = /^\/admin\/?$/.test(window.location.pathname);
+
+createRoot(document.getElementById('root')!).render(
+  isAdmin ? (
+    <Suspense fallback={<div className="min-h-screen bg-[#0B0907]" />}>
+      <AdminPanel />
+    </Suspense>
+  ) : (
+    <App />
+  ),
+);

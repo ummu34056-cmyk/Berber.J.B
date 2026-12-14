@@ -36,7 +36,13 @@ export interface BookingRecord {
    * zelle_pending: confirmed, the client pays by Zelle and the shop checks the transfer.
    */
   paymentStatus?: 'not_required' | 'pending' | 'paid' | 'zelle_pending';
+  /** How a paid booking was paid (card when missing: Stripe). */
+  paidVia?: 'card' | 'cash' | 'zelle';
   stripeSessionId?: string;
+  /** 'blocked': the time was closed by the admin (no client). */
+  kind?: 'booking' | 'blocked';
+  /** Created from the admin panel. */
+  source?: 'site' | 'admin';
 }
 
 export interface SlotAvailability {
@@ -157,6 +163,10 @@ interface BookingStorage {
   kind: 'redis' | 'memory';
   /** Bookings for the given date and times (missing entries = free slots). */
   getTakenTimes(date: string, times: string[]): Promise<Set<string>>;
+  /** Records stored for the given (date, time) pairs, null for free slots. */
+  getSlots(keys: { date: string; time: string }[]): Promise<(BookingRecord | null)[]>;
+  /** Increment a counter that expires after ttlSeconds (set when created). */
+  bumpCounter(key: string, ttlSeconds: number): Promise<number>;
   /** Atomically claim a slot. Returns false if it is already taken. */
   claimSlot(record: BookingRecord, ttlSeconds: number): Promise<boolean>;
   getSlot(date: string, time: string): Promise<BookingRecord | null>;
@@ -204,6 +214,24 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
         ...times.map((t) => slotKey(date, t)),
       ]);
       return new Set(times.filter((_t, i) => values[i] !== null));
+    },
+    async getSlots(keys) {
+      if (keys.length === 0) return [];
+      const values = await command<(string | null)[]>(['MGET', ...keys.map((k) => slotKey(k.date, k.time))]);
+      return values.map((raw) => {
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw) as BookingRecord;
+        } catch {
+          return null;
+        }
+      });
+    },
+    async bumpCounter(key, ttlSeconds) {
+      const fullKey = `${KEY_PREFIX}:count:${key}`;
+      const value = await command<number>(['INCR', fullKey]);
+      if (value === 1) await command<number>(['EXPIRE', fullKey, ttlSeconds]);
+      return value;
     },
     async claimSlot(record, ttlSeconds) {
       const result = await command<string | null>([
@@ -259,6 +287,7 @@ function createMemoryStorage(): BookingStorage {
   }
   let sequence = slots.size;
   const onceFlags = new Set<string>();
+  const counters = new Map<string, { value: number; expiresAt: number }>();
   const live = (key: string) => {
     const entry = slots.get(key);
     if (entry && entry.expiresAt <= Date.now()) {
@@ -271,6 +300,18 @@ function createMemoryStorage(): BookingStorage {
     kind: 'memory',
     async getTakenTimes(date, times) {
       return new Set(times.filter((t) => live(slotKey(date, t))));
+    },
+    async getSlots(keys) {
+      return keys.map((k) => live(slotKey(k.date, k.time))?.record ?? null);
+    },
+    async bumpCounter(key, ttlSeconds) {
+      const entry = counters.get(key);
+      if (!entry || entry.expiresAt <= Date.now()) {
+        counters.set(key, { value: 1, expiresAt: Date.now() + ttlSeconds * 1000 });
+        return 1;
+      }
+      entry.value += 1;
+      return entry.value;
     },
     async claimSlot(record, ttlSeconds) {
       const key = slotKey(record.date, record.time);
@@ -324,11 +365,7 @@ export function isValidDateStr(dateStr: string): boolean {
 
 export async function getDayAvailability(dateStr: string): Promise<DayAvailability> {
   const safeDate = isValidDateStr(dateStr) ? dateStr : getChicagoTodayStr();
-  const d = new Date(`${safeDate}T12:00:00Z`);
-  const dayOfWeek = d.getUTCDay();
-  const isSunday = dayOfWeek === 0;
-  const allSlots = isSunday ? SUNDAY_SLOTS : MON_SAT_SLOTS;
-  const hoursLabel = isSunday ? '10:00–17:00' : '10:00–19:00';
+  const { dayOfWeek, isSunday, slots: allSlots, hoursLabel } = getSchedule(safeDate);
 
   const takenTimes = await getStorage().getTakenTimes(safeDate, allSlots);
 
@@ -474,4 +511,122 @@ export async function runOnce(key: string, ttlSeconds = SLOT_TTL_SECONDS): Promi
 
 export function getTodayChicagoDate(): string {
   return getChicagoTodayStr();
+}
+
+/** Working hours and half-hour slots of a date. */
+export function getSchedule(date: string): {
+  dayOfWeek: number;
+  isSunday: boolean;
+  slots: string[];
+  hoursLabel: string;
+} {
+  const dayOfWeek = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const isSunday = dayOfWeek === 0;
+  return {
+    dayOfWeek,
+    isSunday,
+    slots: isSunday ? SUNDAY_SLOTS : MON_SAT_SLOTS,
+    hoursLabel: isSunday ? '10:00–17:00' : '10:00–19:00',
+  };
+}
+
+export function addDaysToDate(date: string, days: number): string {
+  return addDays(date, days);
+}
+
+// ---------------------------------------------------------------------------
+// Admin panel
+// ---------------------------------------------------------------------------
+
+export interface AdminDay {
+  date: string;
+  dayOfWeek: number;
+  hoursLabel: string;
+  slots: string[];
+  bookings: BookingRecord[];
+}
+
+/** All bookings (and closed times) for `days` days starting at `from`. */
+export async function listBookings(from: string, days: number): Promise<AdminDay[]> {
+  const result: AdminDay[] = [];
+  const keys: { date: string; time: string }[] = [];
+  for (let i = 0; i < days; i += 1) {
+    const date = addDays(from, i);
+    const schedule = getSchedule(date);
+    result.push({ date, dayOfWeek: schedule.dayOfWeek, hoursLabel: schedule.hoursLabel, slots: schedule.slots, bookings: [] });
+    for (const time of schedule.slots) keys.push({ date, time });
+  }
+  const records = await getStorage().getSlots(keys);
+  records.forEach((record, i) => {
+    if (!record) return;
+    const day = result.find((d) => d.date === keys[i].date);
+    day?.bookings.push(record);
+  });
+  return result;
+}
+
+function isScheduledSlot(date: string, time: string): boolean {
+  return isValidDateStr(date) && getSchedule(date).slots.includes(time);
+}
+
+/** A booking made by the admin (phone call, walk-in) or a closed time. */
+export async function adminCreateBooking(input: {
+  date: string;
+  time: string;
+  blocked?: boolean;
+  serviceId?: ServiceId;
+  clientName?: string;
+  clientPhone?: string;
+}): Promise<{ ok: true; booking: BookingRecord } | { ok: false; errorCode: 'INVALID_INPUT' | 'SLOT_UNAVAILABLE' }> {
+  const { date, time, blocked = false } = input;
+  if (!isScheduledSlot(date, time)) return { ok: false, errorCode: 'INVALID_INPUT' };
+  const serviceId = input.serviceId && SERVICES[input.serviceId] ? input.serviceId : null;
+  const clientName = (input.clientName || '').trim().slice(0, 80);
+  const clientPhone = (input.clientPhone || '').trim().slice(0, 40);
+  if (!blocked && (!serviceId || clientName.length < 2)) return { ok: false, errorCode: 'INVALID_INPUT' };
+
+  const store = getStorage();
+  const record: BookingRecord = {
+    id: `${blocked ? 'bl' : 'bk'}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    referenceCode: blocked ? '' : `996-${1050 + (await store.nextSequence())}`,
+    serviceId: serviceId ?? 'haircut',
+    price: blocked || !serviceId ? 0 : SERVICES[serviceId].price,
+    date,
+    time,
+    clientName: blocked ? '' : clientName,
+    clientPhone: blocked ? '' : clientPhone,
+    language: 'ru',
+    createdAt: new Date().toISOString(),
+    paymentStatus: 'not_required',
+    kind: blocked ? 'blocked' : 'booking',
+    source: 'admin',
+  };
+  if (!(await store.claimSlot(record, SLOT_TTL_SECONDS))) return { ok: false, errorCode: 'SLOT_UNAVAILABLE' };
+  return { ok: true, booking: record };
+}
+
+/** Mark a booking as paid at the shop (cash/card terminal) or by a received Zelle transfer. */
+export async function adminMarkPaid(
+  date: string,
+  time: string,
+  id: string,
+  via: 'cash' | 'zelle',
+): Promise<BookingRecord | null> {
+  const record = await getBooking(date, time, id);
+  if (!record || record.kind === 'blocked' || record.paymentStatus === 'paid') return record;
+  const paid: BookingRecord = { ...record, paymentStatus: 'paid', paidVia: via };
+  return (await getStorage().updateSlot(paid, SLOT_TTL_SECONDS)) ? paid : null;
+}
+
+/** Cancel a booking (or reopen a closed time): the slot becomes free again. */
+export async function adminCancel(date: string, time: string, id: string): Promise<boolean> {
+  const record = await getBooking(date, time, id);
+  if (!record) return false;
+  await getStorage().releaseSlot(date, time);
+  return true;
+}
+
+/** Count attempts per key within a window (used to slow down password guessing). */
+export async function countAttempt(key: string, windowSeconds: number): Promise<number> {
+  return getStorage().bumpCounter(key, windowSeconds);
 }

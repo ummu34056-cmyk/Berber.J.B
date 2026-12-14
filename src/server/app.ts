@@ -27,6 +27,7 @@ import {
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
 import { isEmailEnabled, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
 import { isZelleEnabled, zelleInstructions } from './zelle.ts';
+import { isAdminEnabled, registerAdminRoutes } from './admin.ts';
 import {
   createCheckoutSession,
   expireCheckoutSession,
@@ -278,8 +279,11 @@ export function createApp(): Express {
       payments: getStripeMode(),
       emails: isEmailEnabled() ? 'on' : 'off',
       zelle: isZelleEnabled() ? 'on' : 'off',
+      admin: isAdminEnabled() ? 'on' : 'off',
     });
   });
+
+  registerAdminRoutes(app);
 
   // Live availability endpoint
   app.get('/api/availability', async (req, res) => {
