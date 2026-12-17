@@ -25,7 +25,7 @@ import {
   SERVICES,
 } from '../lib/bookingStore.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
-import { isEmailEnabled, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
+import { isEmailEnabled, sendNewBookingEmail, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
 import { isZelleEnabled, zelleInstructions } from './zelle.ts';
 import { isAdminEnabled, registerAdminRoutes } from './admin.ts';
 import {
@@ -382,6 +382,7 @@ export function createApp(): Express {
       return;
     }
 
+    await sendNewBookingEmail(booking);
     res.status(201).json({ booking: bookingView(booking, lang) });
   });
 
@@ -589,6 +590,7 @@ export function createApp(): Express {
                   language: lang,
                 });
                 if (booked.ok) {
+                  await sendNewBookingEmail(booked.booking);
                   attemptBooking = {
                     ...booked.booking,
                     serviceName: SERVICES[booked.booking.serviceId].names[lang],
