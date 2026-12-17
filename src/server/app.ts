@@ -119,6 +119,7 @@ STUDIO FACTS (ABSOLUTE TRUTH — NEVER CONTRADICT):
 - Location: 416 W Higgins Rd, Schaumburg, IL 60195
 - Phone & WhatsApp: +1 (312) 909-3646 (WhatsApp link: https://wa.me/13129093646)
 - Instagram: @barber.amerika
+- E-mail: 996barber@gmail.com
 - Master Barber: ONLY ONE master barber works at this studio (do not invent a name for him; 10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men).
 - Services & Prices:
 ${SERVICE_IDS.map((id, i) => `  ${i + 1}. ${SERVICES[id].names.en} (${SERVICES[id].names.ky} / ${SERVICES[id].names.ru}): $${SERVICES[id].price} [serviceId: ${id}]`).join('\n')}

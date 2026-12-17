@@ -11,6 +11,7 @@ import {
 } from '../lib/bookingStore.ts';
 
 const PHONE = '+1 (312) 909-3646';
+const EMAIL = '996barber@gmail.com';
 const WHATSAPP = 'https://wa.me/13129093646';
 const INSTAGRAM = '@barber.amerika';
 const ADDRESS = '416 W Higgins Rd, Schaumburg, IL 60195';
@@ -34,7 +35,7 @@ const INTENT_PATTERNS: Record<Intent, RegExp> = {
   availability: /(бош|бүгүн|бугун|эртең|эртен|свобод|сегодня|завтра|окно|free|available|availability|open (time|slot)|slot|today|tomorrow)/i,
   booking: /(жазыл|запис|бронь|заброн|book|appointment|reserve|schedule)/i,
   address: /(дарек|кайда|жайгаш|адрес|где |где\?|где$|наход|карта|address|where|location|map|direction)/i,
-  contact: /(whatsapp|ватсап|вотсап|телефон|номер|байланыш|звон|связ|instagram|инстаграм|phone|call|contact|number)/i,
+  contact: /(whatsapp|ватсап|вотсап|телефон|номер|байланыш|звон|связ|instagram|инстаграм|phone|call|contact|number|почт|email|e-mail|mail|gmail)/i,
   master: /(мастер|чебер|барбер|опыт|тажрыйба|master|barber|experience|who)/i,
 };
 
@@ -141,9 +142,9 @@ ${priceList('en')}`,
     en: `Our address: **${ADDRESS}**`,
   },
   contact: {
-    ky: `Байланыш:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**`,
-    ru: `Контакты:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**`,
-    en: `Contacts:\n• Phone / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**`,
+    ky: `Байланыш:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
+    ru: `Контакты:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
+    en: `Contacts:\n• Phone / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
   },
   master: {
     ky: 'Студияда тажрыйбалуу мастер иштейт: **10 жылдан ашык тажрыйба**, 5 000+ туруктуу кардар. Эркектер үчүн чач кыркуу жана сакал.',

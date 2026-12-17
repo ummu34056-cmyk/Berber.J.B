@@ -7,6 +7,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Mail,
   Quote,
   Star,
   X,
@@ -842,6 +843,20 @@ export default function App() {
                       </div>
                     </div>
                   </a>
+                  <a
+                    href={STUDIO_INFO.emailHref}
+                    className="sm:col-span-2 rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex items-center gap-4"
+                  >
+                    <Mail className="w-6 h-6 text-[#DFB456] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-base font-semibold text-[#F6F1E7]">
+                        {t.contact.emailBtn}
+                      </div>
+                      <div className="text-xs font-mono text-[#A59A8A] mt-1 break-all">
+                        {STUDIO_INFO.email}
+                      </div>
+                    </div>
+                  </a>
                 </div>
 
                 <div className="lg:col-span-6">
@@ -868,6 +883,12 @@ export default function App() {
                 <div className="text-xs text-[#A59A8A]">
                   {t.footer.masterCredit} · {t.footer.city}
                 </div>
+                <a
+                  href={STUDIO_INFO.emailHref}
+                  className="text-xs font-mono text-[#A59A8A] hover:text-[#DFB456] transition-colors"
+                >
+                  {STUDIO_INFO.email}
+                </a>
               </div>
             </div>
 

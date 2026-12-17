@@ -159,6 +159,7 @@ export interface TranslationBundle {
     mapsSub: string;
     callBtn: string;
     callSub: string;
+    emailBtn: string;
     mapTitle: string;
     mapOpenBtn: string;
   };
@@ -187,6 +188,8 @@ export interface TranslationBundle {
 export const STUDIO_INFO = {
   brand: '996 Barbershop',
   phoneDisplay: '+1 (312) 909-3646',
+  email: '996barber@gmail.com',
+  emailHref: 'mailto:996barber@gmail.com',
   phoneHref: 'tel:+13129093646',
   whatsappUrl: 'https://wa.me/13129093646',
   instagramUrl: 'https://instagram.com/barber.amerika',
@@ -429,6 +432,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Телефон аркылуу байланышуу',
       callSub: '+1 (312) 909-3646',
+      emailBtn: 'Электрондук почта',
       mapTitle: 'Интерактивдүү карта · Шаумбург',
       mapOpenBtn: 'Картадан ачуу',
     },
@@ -692,6 +696,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Позвонить',
       callSub: '+1 (312) 909-3646',
+      emailBtn: 'Электронная почта',
       mapTitle: 'Интерактивная карта · Шаумбург',
       mapOpenBtn: 'Открыть в Google Картах',
     },
@@ -955,6 +960,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationBundle> = {
       mapsSub: '416 W Higgins Rd, Schaumburg',
       callBtn: 'Call Studio',
       callSub: '+1 (312) 909-3646',
+      emailBtn: 'E-mail',
       mapTitle: 'Interactive Map · Schaumburg',
       mapOpenBtn: 'Open in Google Maps',
     },
