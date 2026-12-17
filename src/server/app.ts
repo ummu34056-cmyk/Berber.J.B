@@ -37,6 +37,15 @@ import {
   type CheckoutSession,
 } from './stripe.ts';
 
+/**
+ * Online payments (Stripe card checkout and Zelle) are switched off: clients
+ * book and pay at the shop. Set ONLINE_PAYMENTS=on in the environment to
+ * bring the payment buttons back (the Stripe / Zelle settings are kept).
+ */
+function onlinePaymentsOn(): boolean {
+  return process.env.ONLINE_PAYMENTS?.trim().toLowerCase() === 'on';
+}
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -277,9 +286,9 @@ export function createApp(): Express {
       studio: '996 Barbershop',
       city: 'Schaumburg',
       storage: getStorageKind(),
-      payments: getStripeMode(),
+      payments: onlinePaymentsOn() ? getStripeMode() : 'off',
       emails: isEmailEnabled() ? 'on' : 'off',
-      zelle: isZelleEnabled() ? 'on' : 'off',
+      zelle: onlinePaymentsOn() && isZelleEnabled() ? 'on' : 'off',
       admin: isAdminEnabled() ? 'on' : 'off',
     });
   });
@@ -303,7 +312,7 @@ export function createApp(): Express {
   // Create online booking endpoint
   app.post('/api/bookings', async (req, res) => {
     const { serviceId, date, time, clientName, clientPhone, language, payOnline, paymentMethod } = req.body ?? {};
-    const payByZelle = paymentMethod === 'zelle' && isZelleEnabled();
+    const payByZelle = onlinePaymentsOn() && paymentMethod === 'zelle' && isZelleEnabled();
     if (
       typeof serviceId !== 'string' ||
       typeof date !== 'string' ||
@@ -328,7 +337,8 @@ export function createApp(): Express {
         clientPhone,
         language: lang,
         // Online payment only when Stripe is configured and the client chose it.
-        holdForPayment: !payByZelle && isStripeEnabled() && (payOnline === true || paymentMethod === 'card'),
+        holdForPayment:
+          onlinePaymentsOn() && !payByZelle && isStripeEnabled() && (payOnline === true || paymentMethod === 'card'),
         payByZelle,
       });
     } catch (err) {
