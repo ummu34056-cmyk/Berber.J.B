@@ -8,6 +8,7 @@ import {
   MessageCircle,
   Phone,
   Mail,
+  Lock,
   Quote,
   Star,
   X,
@@ -872,7 +873,7 @@ export default function App() {
         </main>
 
         {/* QUIET FOOTER */}
-        <footer className="border-t border-white/10 bg-[#080705] py-10">
+        <footer className="border-t border-white/10 bg-[#080705] pt-10 pb-28">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex items-center gap-3">
               <LogoEmblem className="w-7 h-7 shrink-0" />
@@ -892,8 +893,18 @@ export default function App() {
               </div>
             </div>
 
-            <div className="text-xs text-[#A59A8A] font-mono tabular-nums">
-              © {new Date().getFullYear()} 996 Barbershop. {t.footer.rights}
+            <div className="flex items-center gap-4">
+              <div className="text-xs text-[#A59A8A] font-mono tabular-nums">
+                © {new Date().getFullYear()} 996 Barbershop. {t.footer.rights}
+              </div>
+              <a
+                href="/admin"
+                rel="nofollow"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-white/10 text-xs text-[#A59A8A] hover:text-[#DFB456] hover:border-[#DFB456]/50 transition-colors"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {lang === 'en' ? 'Admin' : 'Админ'}
+              </a>
             </div>
           </div>
         </footer>
