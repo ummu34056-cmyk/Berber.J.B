@@ -176,6 +176,8 @@ interface BookingStorage {
   /** Set a flag once; returns false if it was already set (used to avoid duplicate e-mails). */
   setOnce(key: string, ttlSeconds: number): Promise<boolean>;
   nextSequence(): Promise<number>;
+  getSetting(key: string): Promise<string | null>;
+  setSetting(key: string, value: string): Promise<void>;
 }
 
 function slotKey(date: string, time: string): string {
@@ -274,6 +276,12 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
     async nextSequence() {
       return command<number>(['INCR', `${KEY_PREFIX}:refseq`]);
     },
+    async getSetting(key) {
+      return command<string | null>(['GET', `${KEY_PREFIX}:setting:${key}`]);
+    },
+    async setSetting(key, value) {
+      await command<string>(['SET', `${KEY_PREFIX}:setting:${key}`, value]);
+    },
   };
 }
 
@@ -288,6 +296,7 @@ function createMemoryStorage(): BookingStorage {
   let sequence = slots.size;
   const onceFlags = new Set<string>();
   const counters = new Map<string, { value: number; expiresAt: number }>();
+  const settings = new Map<string, string>();
   const live = (key: string) => {
     const entry = slots.get(key);
     if (entry && entry.expiresAt <= Date.now()) {
@@ -339,6 +348,12 @@ function createMemoryStorage(): BookingStorage {
     async nextSequence() {
       sequence += 1;
       return sequence;
+    },
+    async getSetting(key) {
+      return settings.get(key) ?? null;
+    },
+    async setSetting(key, value) {
+      settings.set(key, value);
     },
   };
 }
@@ -629,4 +644,13 @@ export async function adminCancel(date: string, time: string, id: string): Promi
 /** Count attempts per key within a window (used to slow down password guessing). */
 export async function countAttempt(key: string, windowSeconds: number): Promise<number> {
   return getStorage().bumpCounter(key, windowSeconds);
+}
+
+/** Small persistent settings (e.g. linked Telegram chats). */
+export function getSetting(key: string): Promise<string | null> {
+  return getStorage().getSetting(key);
+}
+
+export function setSetting(key: string, value: string): Promise<void> {
+  return getStorage().setSetting(key, value);
 }

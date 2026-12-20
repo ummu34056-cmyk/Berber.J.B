@@ -28,6 +28,7 @@ import { fallbackConciergeReply } from './fallbackConcierge.ts';
 import { isEmailEnabled, sendNewBookingEmail, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
 import { isZelleEnabled, zelleInstructions } from './zelle.ts';
 import { isAdminEnabled, registerAdminRoutes } from './admin.ts';
+import { isTelegramConfigured, notifyBookingTelegram } from './telegram.ts';
 import {
   createCheckoutSession,
   expireCheckoutSession,
@@ -290,6 +291,7 @@ export function createApp(): Express {
       emails: isEmailEnabled() ? 'on' : 'off',
       zelle: onlinePaymentsOn() && isZelleEnabled() ? 'on' : 'off',
       admin: isAdminEnabled() ? 'on' : 'off',
+      telegram: isTelegramConfigured() ? 'on' : 'off',
     });
   });
 
@@ -374,7 +376,7 @@ export function createApp(): Express {
     }
 
     if (booking.paymentStatus === 'zelle_pending') {
-      await sendZelleBookingEmail(booking);
+      await Promise.all([sendZelleBookingEmail(booking), notifyBookingTelegram(booking, 'zelle')]);
       res.status(201).json({
         booking: bookingView(booking, lang),
         zelle: zelleInstructions(booking.price, booking.referenceCode),
@@ -382,7 +384,7 @@ export function createApp(): Express {
       return;
     }
 
-    await sendNewBookingEmail(booking);
+    await Promise.all([sendNewBookingEmail(booking), notifyBookingTelegram(booking, 'new')]);
     res.status(201).json({ booking: bookingView(booking, lang) });
   });
 
@@ -416,6 +418,9 @@ export function createApp(): Express {
         const clientEmail = session.customer_details?.email || session.customer_email || null;
         const sent = await sendPaidBookingEmails(paid, clientEmail);
         console.log('Booking e-mails', paid.referenceCode, sent);
+      }
+      if (isTelegramConfigured() && (await runOnce(`telegram:${paid.id}`))) {
+        await notifyBookingTelegram(paid, 'paid');
       }
       res.json({ status: 'paid', booking: bookingView(paid, lang) });
     } catch (err) {
@@ -590,7 +595,10 @@ export function createApp(): Express {
                   language: lang,
                 });
                 if (booked.ok) {
-                  await sendNewBookingEmail(booked.booking);
+                  await Promise.all([
+                    sendNewBookingEmail(booked.booking),
+                    notifyBookingTelegram(booked.booking, 'new'),
+                  ]);
                   attemptBooking = {
                     ...booked.booking,
                     serviceName: SERVICES[booked.booking.serviceId].names[lang],

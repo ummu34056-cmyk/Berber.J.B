@@ -8,6 +8,7 @@ import {
   Clock,
   Lock,
   LogOut,
+  Send,
   Phone,
   Plus,
   RefreshCw,
@@ -218,6 +219,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showFree, setShowFree] = useState(true);
   const [showCalendar, setShowCalendar] = useState(false);
+  const [showTelegram, setShowTelegram] = useState(false);
 
   const api = useCallback(
     async (path: string, init?: RequestInit) => {
@@ -339,6 +341,16 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setShowTelegram((v) => !v)}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer ${
+              showTelegram ? 'border-[#DFB456] text-[#DFB456]' : 'border-white/15 hover:border-[#DFB456]/60'
+            }`}
+          >
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">Telegram</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShowCalendar((v) => !v)}
             className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer ${
               showCalendar ? 'border-[#DFB456] text-[#DFB456]' : 'border-white/15 hover:border-[#DFB456]/60'
@@ -372,6 +384,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         </div>
       </header>
 
+      {showTelegram && <TelegramSetup api={api} onClose={() => setShowTelegram(false)} />}
       {showCalendar && <CalendarSetup api={api} onClose={() => setShowCalendar(false)} />}
 
       {/* Days strip */}
@@ -796,6 +809,178 @@ function CalendarSetup({
           </p>
         </div>
       )}
+    </section>
+  );
+}
+
+interface TelegramState {
+  configured: boolean;
+  botUsername?: string | null;
+  tokenValid?: boolean;
+  chats: { id: number; name: string }[];
+}
+
+function TelegramSetup({
+  api,
+  onClose,
+}: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  api: (path: string, init?: RequestInit) => Promise<any>;
+  onClose: () => void;
+}) {
+  const [state, setState] = useState<TelegramState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  const refresh = useCallback(() => {
+    api('/api/admin/telegram')
+      .then((d: TelegramState) => setState(d))
+      .catch(() => setNote('Не удалось загрузить настройки Telegram.'));
+  }, [api]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      await fn();
+    } catch {
+      setNote('Telegram не ответил. Попробуйте ещё раз.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const link = () =>
+    run(async () => {
+      const d = await api('/api/admin/telegram/link', { method: 'POST', body: '{}' });
+      setState((s) => (s ? { ...s, chats: d.chats } : s));
+      setNote(
+        d.added.length > 0
+          ? `Подключено: ${d.added.map((c: { name: string }) => c.name).join(', ')}. Проверьте Telegram.`
+          : 'Новых чатов не найдено. Откройте бота, нажмите «Start» (или отправьте любое сообщение) и попробуйте снова.',
+      );
+    });
+
+  const test = () =>
+    run(async () => {
+      const d = await api('/api/admin/telegram/test', { method: 'POST', body: '{}' });
+      setNote(d.sent > 0 ? 'Тестовое сообщение отправлено.' : 'Не отправлено: нет подключённых чатов.');
+    });
+
+  const unlink = (id: number) =>
+    run(async () => {
+      const d = await api('/api/admin/telegram/unlink', { method: 'POST', body: JSON.stringify({ id }) });
+      setState((s) => (s ? { ...s, chats: d.chats } : s));
+    });
+
+  const botUrl = state?.botUsername ? `https://t.me/${state.botUsername}` : null;
+
+  return (
+    <section className="mb-6 rounded-2xl border border-[#2AABEE]/40 bg-[#13100C] p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-bold">Уведомления в Telegram</h2>
+          <p className="text-sm text-[#C8BFB2] mt-1 max-w-2xl">
+            О каждой новой записи бот сразу присылает сообщение: дата, время, услуга, имя и телефон клиента.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Закрыть"
+          className="shrink-0 w-8 h-8 rounded-lg border border-white/15 flex items-center justify-center hover:bg-white/5 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {state && !state.configured && (
+        <ol className="mt-4 text-sm text-[#C8BFB2] space-y-1.5 list-decimal list-inside">
+          <li>В Telegram откройте @BotFather → /newbot, придумайте имя бота.</li>
+          <li>BotFather пришлёт токен (вида 123456:ABC…). Никому его не показывайте.</li>
+          <li>
+            В Vercel → Settings → Environment Variables добавьте TELEGRAM_BOT_TOKEN с этим токеном (Production) и
+            попросите сделать повторный деплой.
+          </li>
+        </ol>
+      )}
+
+      {state?.configured && state.tokenValid === false && (
+        <p className="mt-4 text-sm text-red-400">
+          Telegram не принял токен бота. Проверьте TELEGRAM_BOT_TOKEN в Vercel.
+        </p>
+      )}
+
+      {state?.configured && state.tokenValid && (
+        <div className="mt-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {botUrl && (
+              <a
+                href={botUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[#2AABEE] text-white hover:bg-[#229ED9]"
+              >
+                <Send className="w-4 h-4" /> 1. Открыть @{state.botUsername} и нажать Start
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={link}
+              disabled={busy}
+              className="px-4 py-2.5 rounded-lg text-sm font-semibold btn-gold-primary disabled:opacity-50 cursor-pointer"
+            >
+              2. Подключить
+            </button>
+            {state.chats.length > 0 && (
+              <button
+                type="button"
+                onClick={test}
+                disabled={busy}
+                className="px-4 py-2.5 rounded-lg text-sm border border-white/15 hover:bg-white/5 disabled:opacity-50 cursor-pointer"
+              >
+                Отправить тест
+              </button>
+            )}
+          </div>
+
+          <div>
+            <div className="text-xs text-[#C8BFB2] mb-2">Получают уведомления:</div>
+            {state.chats.length === 0 ? (
+              <p className="text-sm text-[#C8BFB2]/70">Пока никто.</p>
+            ) : (
+              <ul className="space-y-2">
+                {state.chats.map((c) => (
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-white/10 px-3 py-2 text-sm"
+                  >
+                    <span>{c.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => unlink(c.id)}
+                      disabled={busy}
+                      className="text-xs px-2.5 py-1 rounded-md border border-red-400/30 text-red-300 hover:bg-red-500/10 cursor-pointer disabled:opacity-50"
+                    >
+                      Отключить
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="text-xs text-[#C8BFB2]/80">
+            Чтобы добавить ещё человека (например, второго мастера), пусть он тоже нажмёт Start в боте, затем нажмите
+            «Подключить».
+          </p>
+        </div>
+      )}
+
+      {note && <p className="mt-4 text-sm text-[#DFB456]">{note}</p>}
     </section>
   );
 }

@@ -2,6 +2,14 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { buildCalendar } from './calendar.ts';
 import {
+  getBotUsername,
+  getLinkedChats,
+  isTelegramConfigured,
+  linkChatsFromUpdates,
+  sendTelegram,
+  unlinkChat,
+} from './telegram.ts';
+import {
   addDaysToDate,
   adminCancel,
   adminCreateBooking,
@@ -139,6 +147,41 @@ export function registerAdminRoutes(app: Express): void {
       return;
     }
     res.json(createToken(password));
+  });
+
+  // Telegram notifications: status, linking chats, test message.
+  app.get('/api/admin/telegram', requireAdmin, async (_req, res) => {
+    if (!isTelegramConfigured()) {
+      res.json({ configured: false, chats: [] });
+      return;
+    }
+    const [username, chats] = await Promise.all([getBotUsername(), getLinkedChats().catch(() => [])]);
+    res.json({ configured: true, botUsername: username, tokenValid: username !== null, chats });
+  });
+
+  app.post('/api/admin/telegram/link', requireAdmin, async (_req, res) => {
+    try {
+      const added = await linkChatsFromUpdates();
+      res.json({ added, chats: await getLinkedChats() });
+    } catch (err) {
+      console.error('Telegram link error:', err);
+      res.status(502).json({ error: 'TELEGRAM_ERROR' });
+    }
+  });
+
+  app.post('/api/admin/telegram/test', requireAdmin, async (_req, res) => {
+    const sent = await sendTelegram('🔔 Тестовое уведомление 996 Barbershop. Всё работает!');
+    res.json({ sent });
+  });
+
+  app.post('/api/admin/telegram/unlink', requireAdmin, async (req, res) => {
+    const id = Number(req.body?.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({ error: 'INVALID_INPUT' });
+      return;
+    }
+    await unlinkChat(id);
+    res.json({ chats: await getLinkedChats() });
   });
 
   // Calendar subscription link, shown in the admin panel.
