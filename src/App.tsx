@@ -381,7 +381,7 @@ export default function App() {
           </div>
 
           {/* 2. ABOUT US SECTION */}
-          <section id="about" className="py-20 sm:py-24 bg-[#0B0907]">
+          <section id="about" className="section-glow py-20 sm:py-24 bg-[#0B0907]">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -391,7 +391,7 @@ export default function App() {
                 className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end mb-14"
               >
                 <div className="lg:col-span-6">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                  <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                     {t.about.kicker}
                   </p>
                   <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
@@ -417,7 +417,7 @@ export default function App() {
                       delay: idx * 0.06,
                       ease: EASE_OUT_EXPO,
                     }}
-                    className="rounded-xl border border-[#D4A94A]/20 bg-[#13100C] p-6 flex flex-col justify-between"
+                    className="card-lux rounded-xl border border-[#D4A94A]/20 bg-gradient-to-b from-[#17130E] to-[#100D0A] p-6 flex flex-col justify-between"
                   >
                     <div>
                       <div className="font-display text-4xl sm:text-5xl font-bold text-gold-gradient font-mono tabular-nums">
@@ -439,11 +439,11 @@ export default function App() {
           {/* 3. SERVICES & PRICING SECTION */}
           <section
             id="services"
-            className="py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
+            className="section-glow section-rule py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.services.kicker}
                 </p>
                 <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
@@ -542,7 +542,7 @@ export default function App() {
                   className="lg:col-span-7 flex flex-col justify-between py-2"
                 >
                   <div>
-                    <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                    <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                       {t.master.kicker}
                     </p>
                     <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-gold-gradient tracking-tight">
@@ -592,7 +592,7 @@ export default function App() {
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-4">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-2">
+                  <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-2">
                     {t.hours.kicker}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F1E7] text-balance">
@@ -648,12 +648,12 @@ export default function App() {
           {/* 7. INSTAGRAM PHOTO GALLERY */}
           <section
             id="gallery"
-            className="py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
+            className="section-glow section-rule py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
                 <div className="max-w-xl">
-                  <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                  <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                     {t.gallery.kicker}
                   </p>
                   <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight">
@@ -683,7 +683,7 @@ export default function App() {
                       key={item.id}
                       type="button"
                       onClick={() => setLightboxItem({ ...item, src })}
-                      className="group text-left rounded-2xl overflow-hidden border border-white/12 bg-[#13100C] hover:border-[#DFB456]/60 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456]"
+                      className="card-lux group text-left rounded-2xl overflow-hidden border border-white/12 bg-[#13100C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456]"
                     >
                       <div className="aspect-[4/3] overflow-hidden bg-[#18140F]">
                         <ResilientImage
@@ -714,11 +714,11 @@ export default function App() {
           {/* 8. CLIENT TESTIMONIALS */}
           <section
             id="reviews"
-            className="py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
+            className="section-glow section-rule py-20 sm:py-24 border-t border-white/10 bg-[#0F0C09]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.testimonials.kicker}
                 </p>
                 <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight text-balance">
@@ -730,13 +730,17 @@ export default function App() {
                 {t.testimonials.items.map((review) => (
                   <article
                     key={review.name}
-                    className="rounded-2xl border border-white/12 bg-[#16130F] p-6 sm:p-7 flex flex-col justify-between"
+                    className="card-lux rounded-2xl border border-white/12 bg-gradient-to-b from-[#1A1611] to-[#13100C] p-6 sm:p-7 flex flex-col justify-between"
                   >
                     <div>
-                      <Quote
-                        className="w-6 h-6 text-[#DFB456]/70 mb-4"
-                        aria-hidden="true"
-                      />
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex gap-0.5" aria-label="5/5">
+                          {[0, 1, 2, 3, 4].map((i) => (
+                            <Star key={i} className="w-4 h-4 fill-[#DFB456] text-[#DFB456]" aria-hidden="true" />
+                          ))}
+                        </div>
+                        <Quote className="w-6 h-6 text-[#DFB456]/40" aria-hidden="true" />
+                      </div>
                       <p className="text-sm sm:text-base text-[#E4DDD2] leading-relaxed">
                         {review.quote}
                       </p>
@@ -762,11 +766,11 @@ export default function App() {
           {/* 9. CONTACT SECTION */}
           <section
             id="contact"
-            className="py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
+            className="section-glow section-rule py-20 sm:py-24 border-t border-white/10 bg-[#0B0907]"
           >
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl mb-12">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
+                <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
                   {t.contact.kicker}
                 </p>
                 <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F6F1E7] tracking-tight">
@@ -783,7 +787,7 @@ export default function App() {
                     href={STUDIO_INFO.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                    className="card-lux rounded-2xl border border-white/12 bg-[#14110D] hover:bg-[#1B160F] p-5 flex flex-col justify-between gap-4 min-h-[132px]"
                   >
                     <Instagram className="w-6 h-6 text-[#DFB456]" />
                     <div>
@@ -800,7 +804,7 @@ export default function App() {
                     href={whatsappDirectHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-2xl border border-[#DFB456]/45 bg-[#1B160B] hover:border-[#FBF0CC] hover:bg-[#241D0F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                    className="card-lux rounded-2xl border border-[#DFB456]/45 bg-[#1B160B] hover:bg-[#241D0F] p-5 flex flex-col justify-between gap-4 min-h-[132px]"
                   >
                     <MessageCircle className="w-6 h-6 text-[#DFB456]" />
                     <div>
@@ -817,7 +821,7 @@ export default function App() {
                     href={STUDIO_INFO.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                    className="card-lux rounded-2xl border border-white/12 bg-[#14110D] hover:bg-[#1B160F] p-5 flex flex-col justify-between gap-4 min-h-[132px]"
                   >
                     <MapPin className="w-6 h-6 text-[#DFB456]" />
                     <div>
@@ -832,7 +836,7 @@ export default function App() {
 
                   <a
                     href={STUDIO_INFO.phoneHref}
-                    className="rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex flex-col justify-between gap-4 min-h-[132px]"
+                    className="card-lux rounded-2xl border border-white/12 bg-[#14110D] hover:bg-[#1B160F] p-5 flex flex-col justify-between gap-4 min-h-[132px]"
                   >
                     <Phone className="w-6 h-6 text-[#DFB456]" />
                     <div>
@@ -846,7 +850,7 @@ export default function App() {
                   </a>
                   <a
                     href={STUDIO_INFO.emailHref}
-                    className="sm:col-span-2 rounded-2xl border border-white/12 bg-[#14110D] hover:border-[#DFB456]/70 hover:bg-[#1B160F] p-5 transition-colors duration-150 flex items-center gap-4"
+                    className="card-lux sm:col-span-2 rounded-2xl border border-white/12 bg-[#14110D] hover:bg-[#1B160F] p-5 flex items-center gap-4"
                   >
                     <Mail className="w-6 h-6 text-[#DFB456] shrink-0" />
                     <div className="min-w-0">

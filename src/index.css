@@ -143,6 +143,83 @@
   transform: translateY(0);
 }
 
+/* Fine film grain over the whole page (very subtle, adds depth to flat blacks) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Section kicker: small gold rule before the label */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.kicker::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #DFB456);
+}
+
+/* Soft gold light at the top of a section */
+.section-glow {
+  position: relative;
+  isolation: isolate;
+}
+.section-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(223, 180, 86, 0.09), transparent 70%);
+}
+
+/* Thin gold line across the top of a section */
+.section-rule {
+  position: relative;
+}
+.section-rule::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(720px, 80%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(223, 180, 86, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* Cards lift slightly with a warm glow on hover */
+.card-lux {
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-lux:hover {
+  transform: translateY(-3px);
+  border-color: rgba(223, 180, 86, 0.55);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(223, 180, 86, 0.12),
+    0 10px 40px -20px rgba(223, 180, 86, 0.35);
+}
+
+/* Gradient gold frame (used around the booking form) */
+.gold-frame {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0E0C0A, #0E0C0A) padding-box,
+    linear-gradient(140deg, rgba(232, 197, 110, 0.7), rgba(223, 180, 86, 0.12) 35%, rgba(223, 180, 86, 0.08) 65%, rgba(232, 197, 110, 0.55)) border-box;
+  box-shadow: 0 30px 80px -40px rgba(223, 180, 86, 0.28), 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -154,7 +231,11 @@
     display: none;
   }
   .btn-gold-primary,
-  .btn-gold-outline {
+  .btn-gold-outline,
+  .card-lux {
     transition: none;
+  }
+  .card-lux:hover {
+    transform: none;
   }
 }

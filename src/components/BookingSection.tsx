@@ -280,11 +280,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   return (
     <section
       id="booking"
-      className="py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#090909]"
+      className="section-glow section-rule py-20 sm:py-24 border-t border-[#D4AF37]/15 bg-[#090909]"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
-          <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#B69347] mb-3">
+          <p className="kicker text-xs font-mono tracking-[0.18em] uppercase text-[#DFB456] mb-3">
             {t.booking.kicker}
           </p>
           <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#FCE7A2] tracking-tight text-balance">
@@ -295,7 +295,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#D4AF37]/25 bg-[#0E0E0E] p-6 sm:p-8 lg:p-10">
+        <div className="gold-frame rounded-2xl p-6 sm:p-8 lg:p-10">
           {confirmed ? (
             <div className="py-6 text-center max-w-xl mx-auto space-y-6">
               <div className="w-14 h-14 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center mx-auto text-[#FCE7A2]">
