@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   Ban,
   CalendarDays,
+  CalendarPlus,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -216,6 +217,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [busyId, setBusyId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showFree, setShowFree] = useState(true);
+  const [showCalendar, setShowCalendar] = useState(false);
 
   const api = useCallback(
     async (path: string, init?: RequestInit) => {
@@ -337,6 +339,16 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setShowCalendar((v) => !v)}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer ${
+              showCalendar ? 'border-[#DFB456] text-[#DFB456]' : 'border-white/15 hover:border-[#DFB456]/60'
+            }`}
+          >
+            <CalendarPlus className="w-4 h-4" />
+            <span className="hidden sm:inline">Календарь</span>
+          </button>
+          <button
+            type="button"
             onClick={load}
             className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-sm hover:border-[#DFB456]/60 cursor-pointer"
           >
@@ -359,6 +371,8 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           </button>
         </div>
       </header>
+
+      {showCalendar && <CalendarSetup api={api} onClose={() => setShowCalendar(false)} />}
 
       {/* Days strip */}
       <div className="flex items-center gap-2 mb-5">
@@ -680,5 +694,108 @@ function NewBookingForm({
         </button>
       </div>
     </form>
+  );
+}
+
+function CalendarSetup({
+  api,
+  onClose,
+}: {
+  api: (path: string, init?: RequestInit) => Promise<{ url?: string }>;
+  onClose: () => void;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    api('/api/admin/calendar')
+      .then((d) => (d.url ? setUrl(d.url) : setFailed(true)))
+      .catch(() => setFailed(true));
+  }, [api]);
+
+  const webcal = url ? url.replace(/^https?:/, 'webcal:') : '';
+  const google = webcal ? `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` : '';
+
+  const copy = () => {
+    if (!url) return;
+    navigator.clipboard?.writeText(url).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      },
+      () => {},
+    );
+  };
+
+  return (
+    <section className="mb-6 rounded-2xl border border-[#DFB456]/35 bg-[#13100C] p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-bold">Записи в календаре телефона</h2>
+          <p className="text-sm text-[#C8BFB2] mt-1 max-w-2xl">
+            Подпишитесь один раз — новые записи будут сами появляться в календаре с именем, телефоном и
+            услугой, а за 30 минут придёт напоминание. Отменённые записи исчезнут.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Закрыть"
+          className="shrink-0 w-8 h-8 rounded-lg border border-white/15 flex items-center justify-center hover:bg-white/5 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {failed && <p className="mt-4 text-sm text-red-400">Не удалось получить ссылку. Обновите страницу.</p>}
+      {url && (
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-white/10 p-4 space-y-3">
+            <div className="font-semibold">iPhone</div>
+            <p className="text-sm text-[#C8BFB2]">
+              Откройте эту страницу на iPhone в Safari, нажмите кнопку и затем «Подписаться».
+            </p>
+            <a
+              href={webcal}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold btn-gold-primary"
+            >
+              <CalendarPlus className="w-4 h-4" /> Добавить в iPhone
+            </a>
+          </div>
+          <div className="rounded-xl border border-white/10 p-4 space-y-3">
+            <div className="font-semibold">Google Календарь (Android)</div>
+            <p className="text-sm text-[#C8BFB2]">
+              Откройте на компьютере, где вы вошли в Google, и нажмите «Добавить». Google обновляет такие
+              календари реже — с задержкой до нескольких часов.
+            </p>
+            <a
+              href={google}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold btn-gold-outline"
+            >
+              <CalendarPlus className="w-4 h-4" /> Добавить в Google
+            </a>
+          </div>
+          <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-2">
+            <code className="flex-1 min-w-0 truncate rounded-lg bg-[#0B0907] border border-white/10 px-3 py-2 text-xs text-[#C8BFB2]">
+              {url}
+            </code>
+            <button
+              type="button"
+              onClick={copy}
+              className="px-3 py-2 rounded-lg border border-white/15 text-sm hover:bg-white/5 cursor-pointer whitespace-nowrap"
+            >
+              {copied ? 'Скопировано' : 'Копировать ссылку'}
+            </button>
+          </div>
+          <p className="md:col-span-2 text-xs text-[#C8BFB2]/80">
+            Ссылка секретная — не отправляйте её посторонним. Если смените пароль админки, ссылка изменится и
+            подписку нужно будет сделать заново.
+          </p>
+        </div>
+      )}
+    </section>
   );
 }

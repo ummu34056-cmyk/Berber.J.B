@@ -1,6 +1,8 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Express, NextFunction, Request, Response } from 'express';
+import { buildCalendar } from './calendar.ts';
 import {
+  addDaysToDate,
   adminCancel,
   adminCreateBooking,
   adminMarkPaid,
@@ -64,6 +66,19 @@ function verifyToken(token: string, password: string): boolean {
   }
 }
 
+/** Secret part of the calendar feed URL (changes when the password changes). */
+function calendarToken(password: string): string {
+  return createHmac('sha256', signingKey(password)).update('calendar-feed').digest('base64url').slice(0, 32);
+}
+
+function siteOrigin(req: Request): string {
+  const configured = process.env.APP_URL?.trim();
+  if (configured && /^https?:\/\//.test(configured)) return configured.replace(/\/+$/, '');
+  const proto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0] || req.protocol || 'https';
+  const host = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0] || req.headers.host;
+  return `${proto}://${host}`;
+}
+
 function clientIp(req: Request): string {
   const forwarded = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim();
   return forwarded || req.socket.remoteAddress || 'unknown';
@@ -124,6 +139,12 @@ export function registerAdminRoutes(app: Express): void {
       return;
     }
     res.json(createToken(password));
+  });
+
+  // Calendar subscription link, shown in the admin panel.
+  app.get('/api/admin/calendar', requireAdmin, (req, res) => {
+    const password = getPassword() as string;
+    res.json({ url: `${siteOrigin(req)}/api/calendar/${calendarToken(password)}.ics` });
   });
 
   app.get('/api/admin/bookings', requireAdmin, async (req, res) => {
@@ -192,5 +213,35 @@ export function registerAdminRoutes(app: Express): void {
       return;
     }
     res.json({ ok: true });
+  });
+
+  // Calendar feed (iPhone / Google Calendar subscription): bookings from a week ago to 2 months ahead.
+  app.get('/api/calendar/:file', async (req, res) => {
+    const password = getPassword();
+    const given = String(req.params.file || '').replace(/\.ics$/, '');
+    const expected = password ? calendarToken(password) : '';
+    if (
+      !password ||
+      given.length !== expected.length ||
+      !timingSafeEqual(Buffer.from(given), Buffer.from(expected))
+    ) {
+      res.status(404).send('Not found');
+      return;
+    }
+    try {
+      const from = addDaysToDate(getTodayChicagoDate(), -7);
+      const bookings = [
+        ...(await listBookings(from, 31)),
+        ...(await listBookings(addDaysToDate(from, 31), 31)),
+      ].flatMap((d) => d.bookings);
+      res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+      res.setHeader('Content-Disposition', 'inline; filename="996-barbershop.ics"');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Robots-Tag', 'noindex');
+      res.send(buildCalendar(bookings, siteOrigin(req)));
+    } catch (err) {
+      console.error('Calendar feed error:', err);
+      res.status(500).send('Calendar is unavailable');
+    }
   });
 }
