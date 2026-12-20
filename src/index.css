@@ -220,11 +220,38 @@ body::before {
   box-shadow: 0 30px 80px -40px rgba(223, 180, 86, 0.28), 0 20px 50px -30px rgba(0, 0, 0, 0.9);
 }
 
+/* Hero: slow zoom of the photo, warm light behind the headline, framed live card */
+@keyframes heroKenBurns {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.14);
+  }
+}
+.hero-kenburns {
+  animation: heroKenBurns 24s ease-out both;
+  transform-origin: 60% 40%;
+}
+.hero-glow {
+  background:
+    radial-gradient(45% 55% at 18% 38%, rgba(223, 180, 86, 0.16), transparent 70%),
+    radial-gradient(35% 45% at 82% 55%, rgba(223, 180, 86, 0.08), transparent 70%);
+}
+.hero-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(22, 19, 15, 0.86), rgba(14, 12, 10, 0.92)) padding-box,
+    linear-gradient(150deg, rgba(232, 197, 110, 0.75), rgba(223, 180, 86, 0.1) 40%, rgba(223, 180, 86, 0.06) 70%, rgba(232, 197, 110, 0.5)) border-box;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9), 0 0 60px -25px rgba(223, 180, 86, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee-track {
+  .animate-marquee-track,
+  .hero-kenburns {
     animation: none;
   }
   .btn-gold-primary::after {

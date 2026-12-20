@@ -34,6 +34,29 @@ const GALLERY_IMAGES: Record<string, string> = {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+/** Open / closed right now in Schaumburg (Mon–Sat 10–19, Sun 10–17). */
+function getOpenStatus(lang: LangCode): { open: boolean; label: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+  const weekday = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0') % 24;
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  const closeHour = weekday === 'Sun' ? 17 : 19;
+  const now = hour * 60 + minute;
+  const open = now >= 10 * 60 && now < closeHour * 60;
+  const labels: Record<LangCode, { open: string; closed: string }> = {
+    ru: { open: `Открыто · до ${closeHour}:00`, closed: 'Сейчас закрыто · откроемся в 10:00' },
+    ky: { open: `Ачык · ${closeHour}:00гө чейин`, closed: 'Азыр жабык · 10:00дө ачылат' },
+    en: { open: `Open now · until ${closeHour}:00`, closed: 'Closed now · opens at 10:00' },
+  };
+  return { open, label: open ? labels[lang].open : labels[lang].closed };
+}
+
 function getChicagoDateOffset(daysOffset: number): string {
   const chicagoDateStr = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Chicago',
@@ -162,6 +185,16 @@ export default function App() {
     scrollToSection('booking');
   };
 
+  const [heroBrand, heroTagline] = (() => {
+    const [brand, ...rest] = t.hero.headline.split(/\s+[—-]\s+/);
+    return rest.length ? [brand, rest.join(' — ')] : ['996', t.hero.headline];
+  })();
+  const [openStatus, setOpenStatus] = useState(() => getOpenStatus(lang));
+  useEffect(() => {
+    setOpenStatus(getOpenStatus(lang));
+    const timer = window.setInterval(() => setOpenStatus(getOpenStatus(lang)), 60_000);
+    return () => window.clearInterval(timer);
+  }, [lang]);
   const whatsappDirectHref = `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(
     lang === 'ky'
       ? 'Саламатсызбы! 996 Barbershop барбершопуна жазылгым келет.'
@@ -210,12 +243,12 @@ export default function App() {
 
         <main>
           {/* 1. HERO SECTION (2-Column Split + Live Slot Card) */}
-          <section className="relative overflow-hidden border-b border-white/10">
+          <section className="relative overflow-hidden border-b border-white/10 lg:min-h-[calc(100svh-104px)] lg:flex lg:items-center">
             <div className="absolute inset-0 z-0">
               <ResilientImage
                 src={HERO_IMAGE}
                 alt="996 Barbershop Schaumburg interior"
-                className="w-full h-full object-cover object-center"
+                className="hero-kenburns w-full h-full object-cover object-center"
                 fallbackTitle="996 BARBERSHOP"
               />
               <div
@@ -224,6 +257,11 @@ export default function App() {
               />
               <div
                 className="absolute inset-0 bg-gradient-to-t from-[#0B0907] via-transparent to-[#0B0907]/55"
+                aria-hidden="true"
+              />
+              <div className="hero-glow absolute inset-0" aria-hidden="true" />
+              <div
+                className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#DFB456]/60 to-transparent"
                 aria-hidden="true"
               />
             </div>
@@ -237,15 +275,35 @@ export default function App() {
                   transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
                   className="lg:col-span-7"
                 >
-                  <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#DFB456] mb-3">
-                    {t.hero.locationLine}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5 mb-6">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#DFB456]/35 bg-[#0B0907]/60 backdrop-blur px-3.5 py-1.5 text-[11px] font-mono tracking-[0.18em] uppercase text-[#DFB456]">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {t.hero.locationLine}
+                    </span>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#0B0907]/60 backdrop-blur px-3.5 py-1.5 text-xs text-[#EAE2D6]">
+                      <span className="relative flex w-2 h-2">
+                        {openStatus.open && (
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
+                        )}
+                        <span
+                          className={`relative inline-flex w-2 h-2 rounded-full ${openStatus.open ? 'bg-emerald-400' : 'bg-[#A59A8A]'}`}
+                        />
+                      </span>
+                      {openStatus.label}
+                    </span>
+                  </div>
 
-                  <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-[0.02em] text-gold-gradient text-balance">
-                    {t.hero.headline}
+                  <h1 className="font-display font-bold uppercase leading-[0.92] tracking-[0.01em]">
+                    <span className="block text-gold-gradient text-[5.5rem] sm:text-[8rem] lg:text-[10rem] drop-shadow-[0_8px_40px_rgba(223,180,86,0.25)]">
+                      {heroBrand}
+                    </span>
+                    <span className="block mt-1 text-3xl sm:text-5xl lg:text-[3.4rem] text-[#F6F1E7] tracking-[0.04em] text-balance">
+                      {heroTagline}
+                    </span>
                   </h1>
 
-                  <p className="mt-3 font-sans italic font-medium text-lg sm:text-2xl text-[#FBF0CC]">
+                  <p className="mt-5 flex items-center gap-3 font-sans italic font-medium text-lg sm:text-2xl text-[#FBF0CC]">
+                    <span className="hidden sm:block h-px w-10 bg-gradient-to-r from-transparent to-[#DFB456] shrink-0" aria-hidden="true" />
                     {t.hero.slogan}
                   </p>
 
@@ -275,10 +333,13 @@ export default function App() {
                   </div>
 
                   {/* 3-Column KPI Strip */}
-                  <div className="mt-10 pt-7 border-t border-white/12 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg">
+                  <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-4 max-w-xl">
                     {t.heroStats.map((stat) => (
-                      <div key={stat.label}>
-                        <div className="font-display text-3xl sm:text-4xl font-bold text-[#F6F1E7] tabular-nums flex items-center gap-1.5 leading-none">
+                      <div
+                        key={stat.label}
+                        className="rounded-xl border border-white/10 bg-[#0B0907]/55 backdrop-blur-sm px-3.5 py-3.5 sm:px-5 sm:py-4"
+                      >
+                        <div className="font-display text-2xl sm:text-4xl font-bold text-[#F6F1E7] tabular-nums flex items-center gap-1.5 leading-none whitespace-nowrap">
                           <span>{stat.value}</span>
                           {stat.hasStar && (
                             <Star
@@ -302,10 +363,13 @@ export default function App() {
                   transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT_EXPO }}
                   className="lg:col-span-5"
                 >
-                  <div className="rounded-2xl border border-[#D4A94A]/25 bg-[#16130F]/90 backdrop-blur-md p-6 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.7)]">
+                  <div className="hero-card relative rounded-2xl p-6 sm:p-7 backdrop-blur-md">
                     <div className="flex items-center justify-between gap-3 text-xs font-mono">
-                      <span className="inline-flex items-center gap-1.5 tracking-[0.14em] uppercase text-[#DFB456] font-medium">
-                        <Clock className="w-3.5 h-3.5" />
+                      <span className="inline-flex items-center gap-2 tracking-[0.14em] uppercase text-[#DFB456] font-medium">
+                        <span className="relative flex w-2 h-2">
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-[#DFB456] opacity-60 animate-ping" />
+                          <span className="relative inline-flex w-2 h-2 rounded-full bg-[#DFB456]" />
+                        </span>
                         {heroSlotsState.isTomorrow
                           ? t.heroCard.statusOpenTomorrow
                           : t.heroCard.statusOpenToday}
@@ -331,7 +395,7 @@ export default function App() {
                             key={time}
                             type="button"
                             onClick={() => handleHeroQuickSlot(time)}
-                            className="py-2.5 px-2 rounded-lg border border-white/15 bg-[#1D1914] hover:border-[#DFB456] hover:bg-[#DFB456] hover:text-[#0B0907] text-[#F6F1E7] font-mono text-sm font-medium tabular-nums transition-colors duration-150 cursor-pointer text-center min-h-[42px]"
+                            className="py-2.5 px-2 rounded-lg border border-[#DFB456]/20 bg-[#1D1914]/80 hover:border-[#DFB456] hover:bg-[#DFB456] hover:text-[#0B0907] hover:-translate-y-0.5 text-[#F6F1E7] font-mono text-sm font-medium tabular-nums transition-all duration-150 cursor-pointer text-center min-h-[42px]"
                           >
                             {time}
                           </button>
