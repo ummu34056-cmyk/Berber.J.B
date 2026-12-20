@@ -142,7 +142,7 @@ ${SERVICE_IDS.map((id, i) => `  ${i + 1}. ${SERVICES[id].names.en} (${SERVICES[i
   - Live open slots TOMORROW (${tomorrowChicago}): ${tomorrowOpen.length > 0 ? tomorrowOpen.join(', ') : 'None'}
 
 BEHAVIOR & LANGUAGE RULES:
-1. You are fluent in Kyrgyz (Кыргызча), Russian (Русский), and English. Always reply in the exact language of the user's latest message. If the user writes a short greeting or ambiguous text, use the UI language: ${uiLanguage === 'ky' ? 'Kyrgyz (Кыргызча)' : uiLanguage === 'ru' ? 'Russian (Русский)' : 'English'}.
+1. You are fluent in Kyrgyz (Кыргызча), Russian (Русский), English and Arabic (العربية). Always reply in the exact language of the user's latest message. If the user writes a short greeting or ambiguous text, use the UI language: ${uiLanguage === 'ky' ? 'Kyrgyz (Кыргызча)' : uiLanguage === 'ru' ? 'Russian (Русский)' : uiLanguage === 'ar' ? 'Arabic (العربية)' : 'English'}.
 2. Keep answers concise, refined, polite, and clear—like a luxury five-star concierge.
 3. Today's and tomorrow's exact live open slots are ALREADY provided above. Answer questions about today or tomorrow directly from those lists WITHOUT calling get_available_slots. Only call get_available_slots if the client asks about a different future date.
 4. When a user wants to book an appointment, either guide them through choosing a Service from the list above, Date, Time, Name, and Phone, and if they give all 5 details in chat, call book_appointment to confirm it live! You can also remind them they can use the Online Booking form on the page or message directly on WhatsApp.
@@ -269,7 +269,7 @@ function bookingFromSession(session: CheckoutSession): BookingRecord | null {
     time: m.time,
     clientName: m.clientName || '',
     clientPhone: m.clientPhone || '',
-    language: m.language === 'ru' || m.language === 'en' ? m.language : 'ky',
+    language: m.language === 'ru' || m.language === 'en' || m.language === 'ar' ? m.language : 'ky',
     createdAt: m.createdAt || new Date().toISOString(),
     paymentStatus: 'pending',
     stripeSessionId: session.id,
@@ -327,7 +327,7 @@ export function createApp(): Express {
     }
 
     const lang: LangCode =
-      language === 'ru' || language === 'en' || language === 'ky' ? language : 'ky';
+      language === 'ru' || language === 'en' || language === 'ky' || language === 'ar' ? language : 'ky';
 
     let result: Awaited<ReturnType<typeof createBooking>>;
     try {
@@ -391,7 +391,8 @@ export function createApp(): Express {
   // Called after returning from Stripe Checkout: confirms a paid booking.
   app.get('/api/payments/confirm', async (req, res) => {
     const sessionId = typeof req.query.session_id === 'string' ? req.query.session_id : '';
-    const lang: LangCode = req.query.lang === 'ru' || req.query.lang === 'en' ? req.query.lang : 'ky';
+    const lang: LangCode =
+      req.query.lang === 'ru' || req.query.lang === 'en' || req.query.lang === 'ar' ? req.query.lang : 'ky';
     if (!isStripeEnabled() || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
       res.status(400).json({ error: 'Invalid payment session.' });
       return;
@@ -464,7 +465,7 @@ export function createApp(): Express {
     }
 
     const lang: LangCode =
-      uiLanguage === 'ru' || uiLanguage === 'en' || uiLanguage === 'ky'
+      uiLanguage === 'ru' || uiLanguage === 'en' || uiLanguage === 'ky' || uiLanguage === 'ar'
         ? uiLanguage
         : 'ky';
 
@@ -657,6 +658,8 @@ export function createApp(): Express {
           ? 'Извините, не удалось сформировать ответ. Напишите нам в WhatsApp: +1 (312) 909-3646.'
           : lang === 'en'
             ? 'Sorry, I could not generate a reply. Please message us on WhatsApp: +1 (312) 909-3646.'
+            : lang === 'ar'
+              ? 'عذرًا، تعذّر إعداد الرد. راسلنا على واتساب: +1 (312) 909-3646.'
             : 'Кечиресиз, жооп түзүүдө ката кетти. WhatsApp аркылуу байланышып көрүңүз: +1 (312) 909-3646.';
 
       const replyText = finalResponse.text?.trim() || emptyFallback;

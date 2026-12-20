@@ -53,6 +53,7 @@ function getOpenStatus(lang: LangCode): { open: boolean; label: string } {
     ru: { open: `Открыто · до ${closeHour}:00`, closed: 'Сейчас закрыто · откроемся в 10:00' },
     ky: { open: `Ачык · ${closeHour}:00гө чейин`, closed: 'Азыр жабык · 10:00дө ачылат' },
     en: { open: `Open now · until ${closeHour}:00`, closed: 'Closed now · opens at 10:00' },
+    ar: { open: `مفتوح الآن · حتى ${closeHour}:00`, closed: 'مغلق الآن · نفتح الساعة 10:00' },
   };
   return { open, label: open ? labels[lang].open : labels[lang].closed };
 }
@@ -71,7 +72,7 @@ function getChicagoDateOffset(daysOffset: number): string {
 
 function formatShortHeroDate(dateStr: string, lang: LangCode): string {
   const d = new Date(`${dateStr}T12:00:00Z`);
-  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : lang === 'ar' ? 'ar-u-nu-latn' : 'en-US';
   const dayMonth = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
@@ -114,6 +115,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
 
   useEffect(() => {
@@ -200,7 +202,9 @@ export default function App() {
       ? 'Саламатсызбы! 996 Barbershop барбершопуна жазылгым келет.'
       : lang === 'ru'
         ? 'Здравствуйте! Хочу записаться в 996 Barbershop.'
-        : 'Hello! I would like to book an appointment at 996 Barbershop.',
+        : lang === 'ar'
+          ? 'مرحبًا! أريد حجز موعد في 996 Barbershop.'
+          : 'Hello! I would like to book an appointment at 996 Barbershop.',
   )}`;
 
   const heroDateFormatted = formatShortHeroDate(heroSlotsState.date, lang);
@@ -423,6 +427,7 @@ export default function App() {
           <div
             className="bg-[#0B0907] border-b border-white/10 py-5 overflow-hidden select-none"
             aria-hidden="true"
+            dir="ltr"
           >
             <div className="animate-marquee-track items-center">
               {[0, 1].map((dup) => (
@@ -947,7 +952,7 @@ export default function App() {
               <LogoEmblem className="w-7 h-7 shrink-0" />
               <div>
                 <div className="font-display text-lg font-bold tracking-[0.14em] text-gold-gradient">
-                  996 BARBERSHOP
+                  <bdi>996 BARBERSHOP</bdi>
                 </div>
                 <div className="text-xs text-[#A59A8A]">
                   {t.footer.masterCredit} · {t.footer.city}
@@ -963,7 +968,7 @@ export default function App() {
 
             <div className="flex items-center gap-4">
               <div className="text-xs text-[#A59A8A] font-mono tabular-nums">
-                © {new Date().getFullYear()} 996 Barbershop. {t.footer.rights}
+                <bdi>© {new Date().getFullYear()} 996 Barbershop.</bdi> {t.footer.rights}
               </div>
               <a
                 href="/admin"
@@ -971,7 +976,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-white/10 text-xs text-[#A59A8A] hover:text-[#DFB456] hover:border-[#DFB456]/50 transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
-                {lang === 'en' ? 'Admin' : 'Админ'}
+                {lang === 'en' ? 'Admin' : lang === 'ar' ? 'الإدارة' : 'Админ'}
               </a>
             </div>
           </div>

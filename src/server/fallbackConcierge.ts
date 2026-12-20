@@ -28,20 +28,21 @@ type Intent =
   | 'master';
 
 const INTENT_PATTERNS: Record<Intent, RegExp> = {
-  greeting: /\b(салам|саламатсыз|ассалам|привет|здравств|добрый|hello|hi|hey|good (morning|afternoon|evening))/i,
-  thanks: /(рахмат|ыракмат|спасибо|благодар|thank)/i,
-  price: /(баа|прайс|фейд|сакал|борода|бород|бритьё|бритье|воск|чистка|окантовк|beard|fade|wax|shave|line ?up|facial|face clean|(?<!саат )канча|сом\b|доллар|(?<!во )сколько|цен|стоим|прайс|\$|price|cost|how much|fee)/i,
-  hours: /(иш убакт|график|режим|саат канча|качан ачыл|качан жабыл|часы работ|во сколько|открыт|закрыв|работаете|hours|open(ing)? hours|when (do you )?(open|close))/i,
-  availability: /(бош|бүгүн|бугун|эртең|эртен|свобод|сегодня|завтра|окно|free|available|availability|open (time|slot)|slot|today|tomorrow)/i,
-  booking: /(жазыл|запис|бронь|заброн|book|appointment|reserve|schedule)/i,
-  address: /(дарек|кайда|жайгаш|адрес|где |где\?|где$|наход|карта|address|where|location|map|direction)/i,
-  contact: /(whatsapp|ватсап|вотсап|телефон|номер|байланыш|звон|связ|instagram|инстаграм|phone|call|contact|number|почт|email|e-mail|mail|gmail)/i,
-  master: /(мастер|чебер|барбер|опыт|тажрыйба|master|barber|experience|who)/i,
+  greeting: /(مرحبا|أهلا|اهلا|السلام|سلام|\b(?:салам|саламатсыз|ассалам|привет|здравств|добрый|hello|hi|hey|good (morning|afternoon|evening)))/i,
+  thanks: /(شكرا|شكرًا|рахмат|ыракмат|спасибо|благодар|thank)/i,
+  price: /(سعر|أسعار|اسعار|كم|تكلف|لحية|فيد|баа|прайс|фейд|сакал|борода|бород|бритьё|бритье|воск|чистка|окантовк|beard|fade|wax|shave|line ?up|facial|face clean|(?<!саат )канча|сом\b|доллар|(?<!во )сколько|цен|стоим|прайс|\$|price|cost|how much|fee)/i,
+  hours: /(ساعات|مفتوح|متى|دوام|иш убакт|график|режим|саат канча|качан ачыл|качан жабыл|часы работ|во сколько|открыт|закрыв|работаете|hours|open(ing)? hours|when (do you )?(open|close))/i,
+  availability: /(متاح|فارغ|اليوم|غدا|غدًا|موعد|مواعيد|бош|бүгүн|бугун|эртең|эртен|свобод|сегодня|завтра|окно|free|available|availability|open (time|slot)|slot|today|tomorrow)/i,
+  booking: /(حجز|احجز|أحجز|жазыл|запис|бронь|заброн|book|appointment|reserve|schedule)/i,
+  address: /(عنوان|أين|اين|موقع|خريطة|дарек|кайда|жайгаш|адрес|где |где\?|где$|наход|карта|address|where|location|map|direction)/i,
+  contact: /(واتساب|هاتف|رقم|تواصل|اتصال|بريد|إنستغرام|whatsapp|ватсап|вотсап|телефон|номер|байланыш|звон|связ|instagram|инстаграм|phone|call|contact|number|почт|email|e-mail|mail|gmail)/i,
+  master: /(حلاق|خبرة|мастер|чебер|барбер|опыт|тажрыйба|master|barber|experience|who)/i,
 };
 
 const KYRGYZ_HINT = /[үөң]|\b(салам|канча|бар(бы)?|кандай|кайда|бүгүн|бугун|эртең|эртен|жазыл|рахмат|барбы|убакыт|баа)/i;
 
 function detectLanguage(message: string, uiLanguage: LangCode): LangCode {
+  if (/[\u0600-\u06FF]/.test(message)) return 'ar';
   if (KYRGYZ_HINT.test(message)) return 'ky';
   if (/[а-яё]/i.test(message)) return uiLanguage === 'ky' ? 'ky' : 'ru';
   if (/[a-z]/i.test(message)) return 'en';
@@ -63,7 +64,7 @@ function addDays(dateStr: string, days: number): string {
 }
 
 function wantsTomorrow(message: string): boolean {
-  return /(эртең|эртен|завтра|tomorrow)/i.test(message);
+  return /(غدا|غدًا|эртең|эртен|завтра|tomorrow)/i.test(message);
 }
 
 async function availabilityText(lang: LangCode, message: string, withHint: boolean) {
@@ -98,6 +99,9 @@ async function availabilityText(lang: LangCode, message: string, withHint: boole
     en: open.length === 0
       ? `Sorry, there are no open times ${isTomorrow ? 'tomorrow' : 'today'}. Message us on WhatsApp: ${WHATSAPP}`
       : `${movedToTomorrow ? 'Today is fully booked. ' : ''}Open times **${isTomorrow ? 'tomorrow' : 'today'} (${shownDate})**: **${list}**${more}.${withHint ? '\nTo book, tap "Go to Booking Form" below.' : ''}`,
+    ar: open.length === 0
+      ? `عذرًا، لا توجد مواعيد متاحة ${isTomorrow ? 'غدًا' : 'اليوم'}. راسلنا على واتساب: ${WHATSAPP}`
+      : `${movedToTomorrow ? 'لا توجد مواعيد اليوم. ' : ''}المواعيد المتاحة **${isTomorrow ? 'غدًا' : 'اليوم'} (${shownDate})**: **${list}**${more}.${withHint ? '\nللحجز اضغط «الانتقال إلى الحجز» أدناه.' : ''}`,
   }[lang];
 
   return { text, slots: open.length ? { date: shownDate, times: open.slice(0, 6) } : null };
@@ -112,11 +116,13 @@ const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>>
     ky: 'Саламатсызбы! 996 Barbershop барбершопуна кош келиңиз. Баалар, иш убактысы, бош убакыт же дарек боюнча суроо бериңиз.',
     ru: 'Здравствуйте! Добро пожаловать в 996 Barbershop. Спросите о ценах, графике работы, свободном времени или адресе.',
     en: 'Hello! Welcome to 996 Barbershop. Ask me about prices, working hours, open times or our address.',
+    ar: 'أهلًا وسهلًا! مرحبًا بك في 996 Barbershop. اسألني عن الأسعار وساعات العمل والمواعيد المتاحة أو العنوان.',
   },
   thanks: {
     ky: 'Рахмат сизге! Күтүп калабыз. Суроолоруңуз болсо, жазыңыз.',
     ru: 'Спасибо вам! Будем рады видеть. Если есть вопросы — пишите.',
     en: 'Thank you! We look forward to seeing you. Ask anytime.',
+    ar: 'شكرًا لك! يسعدنا استقبالك. اسأل في أي وقت.',
   },
   price: {
     ky: `Баалар:
@@ -125,31 +131,38 @@ ${priceList('ky')}`,
 ${priceList('ru')}`,
     en: `Prices:
 ${priceList('en')}`,
+    ar: `الأسعار:
+${priceList('ar')}`,
   },
   hours: {
     ky: 'Иш убактысы:\n• **Дүйшөмбү – Ишемби: 10:00 – 19:00**\n• **Жекшемби: 10:00 – 17:00**',
     ru: 'График работы:\n• **Понедельник – Суббота: 10:00 – 19:00**\n• **Воскресенье: 10:00 – 17:00**',
     en: 'Working hours:\n• **Monday – Saturday: 10:00 – 19:00**\n• **Sunday: 10:00 – 17:00**',
+    ar: 'ساعات العمل:\n• **الإثنين – السبت: 10:00 – 19:00**\n• **الأحد: 10:00 – 17:00**',
   },
   booking: {
     ky: 'Жазылуу абдан оңой: төмөндөгү **«Жазылуу формасын ачуу»** баскычын басып, кызматты, күндү жана убакытты тандаңыз. Же WhatsApp аркылуу жазыңыз: ' + WHATSAPP,
     ru: 'Записаться просто: нажмите **«К форме записи»** ниже и выберите услугу, дату и время. Или напишите в WhatsApp: ' + WHATSAPP,
     en: 'Booking is easy: tap **"Go to Booking Form"** below and choose the service, date and time. Or message us on WhatsApp: ' + WHATSAPP,
+    ar: 'الحجز سهل: اضغط **«الانتقال إلى الحجز»** أدناه واختر الخدمة والتاريخ والوقت. أو راسلنا على واتساب: ' + WHATSAPP,
   },
   address: {
     ky: `Дарегибиз: **${ADDRESS}**`,
     ru: `Наш адрес: **${ADDRESS}**`,
     en: `Our address: **${ADDRESS}**`,
+    ar: `عنواننا: **${ADDRESS}**`,
   },
   contact: {
     ky: `Байланыш:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
     ru: `Контакты:\n• Телефон / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
     en: `Contacts:\n• Phone / WhatsApp: **${PHONE}**\n• WhatsApp: ${WHATSAPP}\n• Instagram: **${INSTAGRAM}**\n• Email: **${EMAIL}**`,
+    ar: `التواصل:\n• الهاتف / واتساب: **${PHONE}**\n• واتساب: ${WHATSAPP}\n• إنستغرام: **${INSTAGRAM}**\n• البريد: **${EMAIL}**`,
   },
   master: {
     ky: 'Студияда тажрыйбалуу мастер иштейт: **10 жылдан ашык тажрыйба**, 5 000+ туруктуу кардар. Эркектер үчүн чач кыркуу жана сакал.',
     ru: 'В студии работает опытный мастер: **более 10 лет опыта**, 5 000+ постоянных клиентов. Мужские стрижки и уход за бородой.',
     en: 'An experienced master barber works at the studio: **10+ years of experience**, 5,000+ regular clients. Men\'s haircuts and beard grooming.',
+    ar: 'يعمل في الصالون حلاق محترف: **أكثر من 10 سنوات خبرة** وأكثر من 5,000 عميل دائم. قصّات رجالية والعناية باللحية.',
   },
 };
 
@@ -157,6 +170,7 @@ const FALLBACK: Record<LangCode, string> = {
   ky: `Мен баалар, иш убактысы, бош убакыт, дарек жана байланыш боюнча жооп бере алам. Башка суроолор боюнча мастерге WhatsApp аркылуу жазыңыз: ${WHATSAPP}`,
   ru: `Я могу рассказать о ценах, графике работы, свободном времени, адресе и контактах. С другими вопросами напишите мастеру в WhatsApp: ${WHATSAPP}`,
   en: `I can help with prices, working hours, open times, our address and contacts. For anything else, message the master on WhatsApp: ${WHATSAPP}`,
+  ar: `يمكنني مساعدتك في الأسعار وساعات العمل والمواعيد المتاحة والعنوان ووسائل التواصل. لأي سؤال آخر راسل الحلاق على واتساب: ${WHATSAPP}`,
 };
 
 // Order in which answers are combined when a message touches several topics.

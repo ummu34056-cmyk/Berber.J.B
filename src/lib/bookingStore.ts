@@ -12,7 +12,7 @@ export const SERVICE_IDS = [
 ] as const;
 
 export type ServiceId = (typeof SERVICE_IDS)[number];
-export type LangCode = 'ky' | 'ru' | 'en';
+export type LangCode = 'ky' | 'ru' | 'en' | 'ar';
 
 export interface ServiceDef {
   id: ServiceId;
@@ -59,16 +59,16 @@ export interface DayAvailability {
 }
 
 export const SERVICES: Record<ServiceId, ServiceDef> = {
-  haircut: { id: 'haircut', price: 35, names: { ky: 'Эркектер чач кыркуу', ru: 'Мужская стрижка', en: 'Haircut (men)' } },
-  skinFade: { id: 'skinFade', price: 40, names: { ky: 'Скин фейд', ru: 'Скин фейд', en: 'Skin Fade' } },
-  haircutBeard: { id: 'haircutBeard', price: 50, names: { ky: 'Чач кыркуу + сакал', ru: 'Стрижка + борода', en: 'Haircut + beard' } },
-  haircutWashStyling: { id: 'haircutWashStyling', price: 40, names: { ky: 'Чач кыркуу + жуу + укладка', ru: 'Стрижка + мытьё + укладка', en: 'Haircut + wash + styling' } },
-  beard: { id: 'beard', price: 20, names: { ky: 'Сакал', ru: 'Борода', en: 'Beard' } },
-  beardShave: { id: 'beardShave', price: 25, names: { ky: 'Сакал алуу', ru: 'Бритьё бороды', en: 'Beard shaving' } },
-  lineUp: { id: 'lineUp', price: 10, names: { ky: 'Контур (лайн ап)', ru: 'Окантовка (лайн ап)', en: 'Line up' } },
-  shampooStyling: { id: 'shampooStyling', price: 10, names: { ky: 'Баш жуу жана укладка', ru: 'Мытьё головы и укладка', en: 'Shampoo & styling' } },
-  wax: { id: 'wax', price: 10, names: { ky: 'Воск', ru: 'Воск', en: 'Wax' } },
-  faceCleaning: { id: 'faceCleaning', price: 25, names: { ky: 'Бетти тазалоо', ru: 'Чистка лица', en: 'Face cleaning' } },
+  haircut: { id: 'haircut', price: 35, names: { ky: 'Эркектер чач кыркуу', ru: 'Мужская стрижка', en: 'Haircut (men)', ar: 'قصّة شعر رجالية' } },
+  skinFade: { id: 'skinFade', price: 40, names: { ky: 'Скин фейд', ru: 'Скин фейд', en: 'Skin Fade', ar: 'سكين فيد' } },
+  haircutBeard: { id: 'haircutBeard', price: 50, names: { ky: 'Чач кыркуу + сакал', ru: 'Стрижка + борода', en: 'Haircut + beard', ar: 'قصّة + لحية' } },
+  haircutWashStyling: { id: 'haircutWashStyling', price: 40, names: { ky: 'Чач кыркуу + жуу + укладка', ru: 'Стрижка + мытьё + укладка', en: 'Haircut + wash + styling', ar: 'قصّة + غسيل + تصفيف' } },
+  beard: { id: 'beard', price: 20, names: { ky: 'Сакал', ru: 'Борода', en: 'Beard', ar: 'اللحية' } },
+  beardShave: { id: 'beardShave', price: 25, names: { ky: 'Сакал алуу', ru: 'Бритьё бороды', en: 'Beard shaving', ar: 'حلاقة اللحية' } },
+  lineUp: { id: 'lineUp', price: 10, names: { ky: 'Контур (лайн ап)', ru: 'Окантовка (лайн ап)', en: 'Line up', ar: 'تحديد الخط (لاين أب)' } },
+  shampooStyling: { id: 'shampooStyling', price: 10, names: { ky: 'Баш жуу жана укладка', ru: 'Мытьё головы и укладка', en: 'Shampoo & styling', ar: 'غسيل الشعر والتصفيف' } },
+  wax: { id: 'wax', price: 10, names: { ky: 'Воск', ru: 'Воск', en: 'Wax', ar: 'الشمع' } },
+  faceCleaning: { id: 'faceCleaning', price: 25, names: { ky: 'Бетти тазалоо', ru: 'Чистка лица', en: 'Face cleaning', ar: 'تنظيف البشرة' } },
 };
 
 function buildHalfHourSlots(startHour: number, endHour: number): string[] {

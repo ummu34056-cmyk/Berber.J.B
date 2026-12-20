@@ -52,7 +52,7 @@ function formatDayShort(dateStr: string, lang: LangCode, t: TranslationBundle, i
   month: string;
 } {
   const d = new Date(`${dateStr}T12:00:00Z`);
-  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : lang === 'ar' ? 'ar-u-nu-latn' : 'en-US';
   const weekday =
     idx === 0
       ? t.booking.todayTag
@@ -335,13 +335,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#E8C56E]/75">{STUDIO_INFO.brand}</span>
+                  <bdi className="text-[#E8C56E]/75">{STUDIO_INFO.brand}</bdi>
                   <span className="font-mono text-[#FCE7A2] tabular-nums">
-                    {confirmed.date} · {confirmed.time}
+                    <bdi>
+                      {confirmed.date} · {confirmed.time}
+                    </bdi>
                   </span>
                 </div>
                 <div className="text-xs text-[#B69347] pt-1">
-                  {STUDIO_INFO.address}
+                  <bdi>{STUDIO_INFO.address}</bdi>
                 </div>
               </div>
 
@@ -616,9 +618,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div className="text-sm text-[#E8C56E]/80 font-mono tabular-nums">
                   {SERVICES[selectedService].names[lang]} ·{' '}
                   <span className="text-[#FCE7A2] font-semibold">
-                    ${SERVICES[selectedService].price}
+                    <bdi>${SERVICES[selectedService].price}</bdi>
                   </span>
-                  {selectedTime ? ` · ${selectedDate} ${selectedTime}` : ''}
+                  {selectedTime ? (
+                    <>
+                      {' · '}
+                      <bdi>
+                        {selectedDate} {selectedTime}
+                      </bdi>
+                    </>
+                  ) : null}
                 </div>
                 {paymentsMode !== 'off' || zelleEnabled ? (
                   <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-3 w-full sm:w-auto sm:self-end">

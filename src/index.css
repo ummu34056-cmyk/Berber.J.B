@@ -246,6 +246,37 @@ body::before {
   box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9), 0 0 60px -25px rgba(223, 180, 86, 0.35);
 }
 
+/* Arabic (right-to-left) */
+html[lang="ar"] {
+  --font-display: "Noto Kufi Arabic", "Oswald", sans-serif;
+  --font-sans: "Noto Sans Arabic", "Raleway", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans Arabic", ui-monospace, monospace;
+}
+/* Letter spacing breaks the joined Arabic letters */
+html[lang="ar"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+html[lang="ar"] .italic {
+  font-style: normal;
+}
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-send {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .animate-marquee-track {
+  direction: ltr;
+}
+[dir="rtl"] .kicker::before {
+  background: linear-gradient(270deg, transparent, #DFB456);
+}
+/* Phone numbers, times and prices stay left-to-right */
+[dir="rtl"] .font-mono,
+[dir="rtl"] input[type="tel"] {
+  unicode-bidi: plaintext;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

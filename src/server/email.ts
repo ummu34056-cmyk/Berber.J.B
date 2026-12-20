@@ -84,6 +84,19 @@ const TEXT: Record<LangCode, {
     contact: 'Need to reschedule? Message us on WhatsApp or call',
     footer: 'This e-mail was sent automatically after your payment on our website.',
   },
+  ar: {
+    subject: (ref) => `تم تأكيد الحجز والدفع — ${ref}`,
+    title: 'تم تأكيد الحجز',
+    intro: (name) => `شكرًا ${name}! تم الدفع بنجاح، بانتظارك.`,
+    service: 'الخدمة',
+    date: 'التاريخ',
+    time: 'الوقت',
+    paid: 'تم الدفع أونلاين',
+    ref: 'رقم الحجز',
+    address: 'العنوان',
+    contact: 'لتغيير الموعد راسلنا على واتساب أو اتصل بنا',
+    footer: 'أُرسلت هذه الرسالة تلقائيًا بعد الدفع على موقعنا.',
+  },
 };
 
 function row(label: string, value: string): string {

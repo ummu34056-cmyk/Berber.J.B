@@ -14,6 +14,7 @@ const LANG_OPTIONS: { code: LangCode; label: string }[] = [
   { code: 'ru', label: 'RU' },
   { code: 'ky', label: 'KG' },
   { code: 'en', label: 'EN' },
+  { code: 'ar', label: 'AR' },
 ];
 
 export const HeaderNav: React.FC<HeaderNavProps> = ({

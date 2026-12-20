@@ -53,7 +53,7 @@ async function stripeRequest<T>(
   return data;
 }
 
-const STRIPE_LOCALES: Record<LangCode, string> = { ky: 'ru', ru: 'ru', en: 'en' };
+const STRIPE_LOCALES: Record<LangCode, string> = { ky: 'ru', ru: 'ru', en: 'en', ar: 'auto' };
 
 export async function createCheckoutSession(
   booking: BookingRecord,
