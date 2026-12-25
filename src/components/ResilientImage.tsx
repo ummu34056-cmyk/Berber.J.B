@@ -6,6 +6,7 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  loading?: 'lazy' | 'eager';
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = ({
@@ -13,6 +14,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   alt,
   className = '',
   fallbackTitle = '996 BARBERSHOP',
+  loading,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -36,6 +38,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      loading={loading}
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />

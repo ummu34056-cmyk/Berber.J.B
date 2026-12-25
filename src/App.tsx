@@ -25,12 +25,9 @@ import { GoogleMapEmbed } from './components/GoogleMapEmbed';
 const HERO_IMAGE = '/src/assets/images/hero_barbershop_chicago_1796473508438.jpg';
 const MASTER_IMAGE = '/src/assets/images/master_jbaatyr_portrait_1796473509339.jpg';
 
-const GALLERY_IMAGES: Record<string, string> = {
-  fade: '/src/assets/images/gallery_skin_fade_1796473509139.jpg',
-  scissor: '/src/assets/images/gallery_classic_scissor_1796473510426.jpg',
-  kids: '/src/assets/images/gallery_kids_cut_1796473509822.jpg',
-  tools: '/src/assets/images/gallery_grooming_tools_1796473510791.jpg',
-};
+const GALLERY_IMAGES: Record<string, string> = Object.fromEntries(
+  Array.from({ length: 9 }, (_, i) => [`work-${i + 1}`, `/gallery/work-${i + 1}.webp`]),
+);
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -744,32 +741,35 @@ export default function App() {
                 </a>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {t.gallery.items.map((item) => {
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                {t.gallery.items.map((item, index, all) => {
                   const src = GALLERY_IMAGES[item.id] || HERO_IMAGE;
+                  // On the 2-column phone grid an odd last card spans the full row.
+                  const wideOnPhone = all.length % 2 === 1 && index === all.length - 1;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setLightboxItem({ ...item, src })}
-                      className="card-lux group text-left rounded-2xl overflow-hidden border border-white/12 bg-[#13100C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456]"
+                      className={`card-lux group text-left rounded-2xl overflow-hidden border border-white/12 bg-[#13100C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB456] ${wideOnPhone ? 'col-span-2 lg:col-span-1' : ''}`}
                     >
-                      <div className="aspect-[4/3] overflow-hidden bg-[#18140F]">
+                      <div className={`${wideOnPhone ? 'aspect-[4/3] lg:aspect-[4/5]' : 'aspect-[4/5]'} overflow-hidden bg-[#18140F]`}>
                         <ResilientImage
                           src={src}
                           alt={item.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           fallbackTitle={item.title}
                         />
                       </div>
-                      <div className="p-4">
-                        <div className="text-xs font-mono text-[#DFB456] truncate">
+                      <div className="p-3 sm:p-4">
+                        <div className="text-[11px] sm:text-xs font-mono text-[#DFB456] truncate">
                           {item.category}
                         </div>
-                        <h3 className="mt-1 text-base font-semibold text-[#F6F1E7] truncate">
+                        <h3 className="mt-1 text-sm sm:text-base font-semibold text-[#F6F1E7] truncate">
                           {item.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#A59A8A] line-clamp-2">
+                        <p className="mt-1 text-xs text-[#A59A8A] line-clamp-2 hidden sm:block">
                           {item.caption}
                         </p>
                       </div>
@@ -992,7 +992,7 @@ export default function App() {
             aria-label={lightboxItem.title}
           >
             <div
-              className="relative max-w-2xl w-full rounded-2xl border border-[#D4A94A]/35 bg-[#120F0B] overflow-hidden"
+              className="relative max-w-xl w-full max-h-[92vh] flex flex-col rounded-2xl border border-[#D4A94A]/35 bg-[#120F0B] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -1003,11 +1003,11 @@ export default function App() {
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="aspect-[4/3] bg-[#0B0907]">
+              <div className="min-h-0 flex-1 bg-[#0B0907] flex items-center justify-center">
                 <ResilientImage
                   src={lightboxItem.src}
                   alt={lightboxItem.title}
-                  className="w-full h-full object-cover"
+                  className="w-full max-h-[70vh] object-contain"
                   fallbackTitle={lightboxItem.title}
                 />
               </div>
