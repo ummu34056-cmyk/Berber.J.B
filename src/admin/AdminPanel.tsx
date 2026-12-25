@@ -13,7 +13,10 @@ import {
   Plus,
   RefreshCw,
   X,
+  CalendarCheck,
+  PencilLine,
 } from 'lucide-react';
+import { SiteEditor } from './SiteEditor';
 
 type PaymentStatus = 'not_required' | 'pending' | 'paid' | 'zelle_pending';
 
@@ -46,6 +49,7 @@ interface ServiceOption {
   id: string;
   name: string;
   price: number;
+  hidden?: boolean;
 }
 
 const TOKEN_KEY = '996-admin-token';
@@ -220,6 +224,12 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [showFree, setShowFree] = useState(true);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showTelegram, setShowTelegram] = useState(false);
+  const [tab, setTab] = useState<'bookings' | 'site'>(() =>
+    window.location.hash === '#site' ? 'site' : 'bookings',
+  );
+  useEffect(() => {
+    window.history.replaceState(null, '', tab === 'site' ? '#site' : window.location.pathname);
+  }, [tab]);
 
   const api = useCallback(
     async (path: string, init?: RequestInit) => {
@@ -387,6 +397,33 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       {showTelegram && <TelegramSetup api={api} onClose={() => setShowTelegram(false)} />}
       {showCalendar && <CalendarSetup api={api} onClose={() => setShowCalendar(false)} />}
 
+      <div className="grid grid-cols-2 gap-1 p-1 mb-6 rounded-xl border border-white/10 bg-[#13100C] max-w-md">
+        {(
+          [
+            ['bookings', 'Записи', <CalendarCheck key="i" className="w-4 h-4" />],
+            ['site', 'Изменить сайт', <PencilLine key="i" className="w-4 h-4" />],
+          ] as const
+        ).map(([id, label, icon]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm cursor-pointer ${
+              tab === id ? 'bg-[#DFB456] text-[#0B0907] font-semibold' : 'text-[#C8BFB2] hover:text-[#F6F1E7]'
+            }`}
+          >
+            {icon}
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'site' ? (
+        <SiteEditor api={api} />
+      ) : (
+      <>
+
       {/* Days strip */}
       <div className="flex items-center gap-2 mb-5">
         <button
@@ -508,7 +545,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
                     </div>
                     {isDraft && (
                       <NewBookingForm
-                        services={services}
+                        services={services.filter((s) => !s.hidden)}
                         onCancel={() => setDraft(null)}
                         onSave={async (fields) => {
                           try {
@@ -630,6 +667,8 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
             )}
           </div>
         </>
+      )}
+      </>
       )}
     </div>
   );

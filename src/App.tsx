@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import {
   ArrowRight,
@@ -13,7 +13,9 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { SERVICE_IDS, SERVICES, type DayAvailability, type LangCode, type ServiceId } from './lib/bookingStore';
+import { type DayAvailability, type LangCode, type ServiceId } from './lib/bookingStore';
+import { hoursGroups, pickText, visibleServices } from './lib/siteContent';
+import { announcementText, applyContent, getOpenStatus, useSiteContent } from './lib/contentClient';
 import { STUDIO_INFO, TRANSLATIONS } from './i18n/translations';
 import { HeaderNav } from './components/HeaderNav';
 import { BookingSection } from './components/BookingSection';
@@ -25,35 +27,7 @@ import { GoogleMapEmbed } from './components/GoogleMapEmbed';
 const HERO_IMAGE = '/src/assets/images/hero_barbershop_chicago_1796473508438.jpg';
 const MASTER_IMAGE = '/master.webp';
 
-const GALLERY_IMAGES: Record<string, string> = Object.fromEntries(
-  Array.from({ length: 9 }, (_, i) => [`work-${i + 1}`, `/gallery/work-${i + 1}.webp`]),
-);
-
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-/** Open / closed right now in Schaumburg (Mon–Sat 10–19, Sun 10–17). */
-function getOpenStatus(lang: LangCode): { open: boolean; label: string } {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Chicago',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(new Date());
-  const weekday = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0') % 24;
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
-  const closeHour = weekday === 'Sun' ? 17 : 19;
-  const now = hour * 60 + minute;
-  const open = now >= 10 * 60 && now < closeHour * 60;
-  const labels: Record<LangCode, { open: string; closed: string }> = {
-    ru: { open: `Открыто · до ${closeHour}:00`, closed: 'Сейчас закрыто · откроемся в 10:00' },
-    ky: { open: `Ачык · ${closeHour}:00гө чейин`, closed: 'Азыр жабык · 10:00дө ачылат' },
-    en: { open: `Open now · until ${closeHour}:00`, closed: 'Closed now · opens at 10:00' },
-    ar: { open: `مفتوح الآن · حتى ${closeHour}:00`, closed: 'مغلق الآن · نفتح الساعة 10:00' },
-  };
-  return { open, label: open ? labels[lang].open : labels[lang].closed };
-}
 
 function getChicagoDateOffset(daysOffset: number): string {
   const chicagoDateStr = new Intl.DateTimeFormat('en-CA', {
@@ -108,7 +82,13 @@ export default function App() {
   } | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
 
-  const t = TRANSLATIONS[lang];
+  const content = useSiteContent();
+  const t = useMemo(() => applyContent(TRANSLATIONS[lang], content, lang), [lang, content]);
+  const services = useMemo(
+    () => visibleServices(content).map((s) => ({ id: s.id, price: s.price, name: pickText(s.names, lang) })),
+    [content, lang],
+  );
+  const announcement = announcementText(content, lang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -188,12 +168,12 @@ export default function App() {
     const [brand, ...rest] = t.hero.headline.split(/\s+[—-]\s+/);
     return rest.length ? [brand, rest.join(' — ')] : ['996', t.hero.headline];
   })();
-  const [openStatus, setOpenStatus] = useState(() => getOpenStatus(lang));
+  const [openStatus, setOpenStatus] = useState(() => getOpenStatus(content, lang));
   useEffect(() => {
-    setOpenStatus(getOpenStatus(lang));
-    const timer = window.setInterval(() => setOpenStatus(getOpenStatus(lang)), 60_000);
+    setOpenStatus(getOpenStatus(content, lang));
+    const timer = window.setInterval(() => setOpenStatus(getOpenStatus(content, lang)), 60_000);
     return () => window.clearInterval(timer);
-  }, [lang]);
+  }, [content, lang]);
   const whatsappDirectHref = `${STUDIO_INFO.whatsappUrl}?text=${encodeURIComponent(
     lang === 'ky'
       ? 'Саламатсызбы! 996 Barbershop барбершопуна жазылгым келет.'
@@ -239,7 +219,7 @@ export default function App() {
           onClick={() => scrollToSection('booking')}
           className="w-full bg-[#DFB456] hover:bg-[#E7C06A] text-[#0B0907] py-2 px-4 text-center text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer block"
         >
-          {t.promoBanner}
+          {announcement || t.promoBanner}
         </button>
 
         <main>
@@ -521,13 +501,12 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1 rounded-2xl border border-[#D4A94A]/30 bg-gradient-to-b from-[#15110C] to-[#0E0B08] p-5 sm:p-8">
-                {SERVICE_IDS.map((svcId, idx) => {
-                  const svc = SERVICES[svcId];
+                {services.map((svc, idx) => {
                   return (
                     <motion.button
-                      key={svcId}
+                      key={svc.id}
                       type="button"
-                      onClick={() => handleBookService(svcId)}
+                      onClick={() => handleBookService(svc.id)}
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.2 }}
@@ -543,7 +522,7 @@ export default function App() {
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span className="font-display text-lg sm:text-xl font-semibold text-[#F6F1E7] group-hover:text-[#FCE7A2] transition-colors">
-                        {svc.names[lang]}
+                        {svc.name}
                       </span>
                       <span
                         className="flex-1 border-b border-dotted border-[#D4A94A]/30 translate-y-[-4px]"
@@ -667,25 +646,19 @@ export default function App() {
                 </div>
 
                 <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
-                    <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
-                      <Clock className="w-3.5 h-3.5 text-[#DFB456]" />
-                      <span>{t.hours.monSatLabel}</span>
+                  {hoursGroups(content, lang).map((g) => (
+                    <div key={g.longLabel} className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
+                      <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
+                        <Clock className="w-3.5 h-3.5 text-[#DFB456]" />
+                        <span>{g.longLabel}</span>
+                      </div>
+                      <div
+                        className={`font-mono text-xl font-semibold tabular-nums ${g.closed ? 'text-[#A59A8A]' : 'text-[#F6F1E7]'}`}
+                      >
+                        {g.time}
+                      </div>
                     </div>
-                    <div className="font-mono text-xl font-semibold text-[#F6F1E7] tabular-nums">
-                      {t.hours.monSatTime}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
-                    <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
-                      <Clock className="w-3.5 h-3.5 text-[#DFB456]" />
-                      <span>{t.hours.sunLabel}</span>
-                    </div>
-                    <div className="font-mono text-xl font-semibold text-[#F6F1E7] tabular-nums">
-                      {t.hours.sunTime}
-                    </div>
-                  </div>
+                  ))}
 
                   <div className="rounded-xl border border-[#D4A94A]/25 bg-[#15120E] p-5">
                     <div className="flex items-center gap-2 text-xs text-[#A59A8A] mb-2">
@@ -705,6 +678,7 @@ export default function App() {
           <BookingSection
             lang={lang}
             t={t}
+            services={services}
             selectedService={selectedService}
             onSelectService={setSelectedService}
             refreshTrigger={bookingRefresh}
@@ -743,7 +717,7 @@ export default function App() {
 
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                 {t.gallery.items.map((item, index, all) => {
-                  const src = GALLERY_IMAGES[item.id] || HERO_IMAGE;
+                  const src = item.src || HERO_IMAGE;
                   // On the 2-column phone grid an odd last card spans the full row.
                   const wideOnPhone = all.length % 2 === 1 && index === all.length - 1;
                   return (
@@ -756,23 +730,31 @@ export default function App() {
                       <div className={`${wideOnPhone ? 'aspect-[4/3] lg:aspect-[4/5]' : 'aspect-[4/5]'} overflow-hidden bg-[#18140F]`}>
                         <ResilientImage
                           src={src}
-                          alt={item.title}
+                          alt={item.title || t.gallery.title}
                           loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           fallbackTitle={item.title}
                         />
                       </div>
-                      <div className="p-3 sm:p-4">
-                        <div className="text-[11px] sm:text-xs font-mono text-[#DFB456] truncate">
-                          {item.category}
+                      {(item.category || item.title || item.caption) && (
+                        <div className="p-3 sm:p-4">
+                          {item.category && (
+                            <div className="text-[11px] sm:text-xs font-mono text-[#DFB456] truncate">
+                              {item.category}
+                            </div>
+                          )}
+                          {item.title && (
+                            <h3 className="mt-1 text-sm sm:text-base font-semibold text-[#F6F1E7] truncate">
+                              {item.title}
+                            </h3>
+                          )}
+                          {item.caption && (
+                            <p className="mt-1 text-xs text-[#A59A8A] line-clamp-2 hidden sm:block">
+                              {item.caption}
+                            </p>
+                          )}
                         </div>
-                        <h3 className="mt-1 text-sm sm:text-base font-semibold text-[#F6F1E7] truncate">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 text-xs text-[#A59A8A] line-clamp-2 hidden sm:block">
-                          {item.caption}
-                        </p>
-                      </div>
+                      )}
                     </button>
                   );
                 })}
@@ -989,7 +971,7 @@ export default function App() {
             onClick={() => setLightboxItem(null)}
             role="dialog"
             aria-modal="true"
-            aria-label={lightboxItem.title}
+            aria-label={lightboxItem.title || t.gallery.title}
           >
             <div
               className="relative max-w-xl w-full max-h-[92vh] flex flex-col rounded-2xl border border-[#D4A94A]/35 bg-[#120F0B] overflow-hidden"
@@ -1006,22 +988,20 @@ export default function App() {
               <div className="min-h-0 flex-1 bg-[#0B0907] flex items-center justify-center">
                 <ResilientImage
                   src={lightboxItem.src}
-                  alt={lightboxItem.title}
+                  alt={lightboxItem.title || t.gallery.title}
                   className="w-full max-h-[70vh] object-contain"
                   fallbackTitle={lightboxItem.title}
                 />
               </div>
               <div className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-mono text-[#DFB456]">
-                    {lightboxItem.category}
-                  </div>
-                  <div className="font-display text-2xl font-bold text-[#F6F1E7] mt-0.5">
-                    {lightboxItem.title}
-                  </div>
-                  <p className="text-sm text-[#C8BFB2] mt-1">
-                    {lightboxItem.caption}
-                  </p>
+                  {lightboxItem.category && (
+                    <div className="text-xs font-mono text-[#DFB456]">{lightboxItem.category}</div>
+                  )}
+                  {lightboxItem.title && (
+                    <div className="font-display text-2xl font-bold text-[#F6F1E7] mt-0.5">{lightboxItem.title}</div>
+                  )}
+                  {lightboxItem.caption && <p className="text-sm text-[#C8BFB2] mt-1">{lightboxItem.caption}</p>}
                 </div>
                 <a
                   href={STUDIO_INFO.instagramUrl}

@@ -18,10 +18,11 @@ import {
   getTodayChicagoDate,
   isValidDateStr,
   listBookings,
-  SERVICE_IDS,
-  SERVICES,
+  getActiveContent,
+  getService,
   type ServiceId,
 } from '../lib/bookingStore.ts';
+import { getSiteContent, savePhoto, updateSiteContent } from './content.ts';
 
 /**
  * Admin panel API. Enabled when ADMIN_PASSWORD (at least 8 characters) is set.
@@ -184,6 +185,34 @@ export function registerAdminRoutes(app: Express): void {
     res.json({ chats: await getLinkedChats() });
   });
 
+  // Site content editor (services, hours, announcement, master, gallery).
+  app.get('/api/admin/content', requireAdmin, async (_req, res) => {
+    res.json(await getSiteContent());
+  });
+
+  app.put('/api/admin/content', requireAdmin, async (req, res) => {
+    try {
+      res.json(await updateSiteContent(req.body));
+    } catch (err) {
+      console.error('Content save error:', err);
+      res.status(500).json({ error: 'SAVE_FAILED' });
+    }
+  });
+
+  app.post('/api/admin/media', requireAdmin, async (req, res) => {
+    try {
+      const result = await savePhoto(req.body);
+      if (!result.ok) {
+        res.status(400).json({ error: result.error });
+        return;
+      }
+      res.status(201).json({ src: result.src });
+    } catch (err) {
+      console.error('Photo upload error:', err);
+      res.status(500).json({ error: 'UPLOAD_FAILED' });
+    }
+  });
+
   // Calendar subscription link, shown in the admin panel.
   app.get('/api/admin/calendar', requireAdmin, (req, res) => {
     const password = getPassword() as string;
@@ -199,7 +228,12 @@ export function registerAdminRoutes(app: Express): void {
     try {
       res.json({
         today: getTodayChicagoDate(),
-        services: SERVICE_IDS.map((id) => ({ id, name: SERVICES[id].names.ru, price: SERVICES[id].price })),
+        services: getActiveContent().services.map((s) => ({
+          id: s.id,
+          name: getService(s.id)?.names.ru ?? s.id,
+          price: s.price,
+          hidden: Boolean(s.hidden),
+        })),
         days: await listBookings(from, days),
       });
     } catch (err) {
@@ -218,7 +252,7 @@ export function registerAdminRoutes(app: Express): void {
     const result = await adminCreateBooking({
       ...slot,
       blocked: blocked === true,
-      serviceId: (SERVICE_IDS as readonly string[]).includes(serviceId) ? (serviceId as ServiceId) : undefined,
+      serviceId: typeof serviceId === 'string' && getService(serviceId) ? (serviceId as ServiceId) : undefined,
       clientName: typeof clientName === 'string' ? clientName : '',
       clientPhone: typeof clientPhone === 'string' ? clientPhone : '',
     });

@@ -1,4 +1,4 @@
-import { getSetting, setSetting, SERVICES, type BookingRecord } from '../lib/bookingStore.ts';
+import { getSetting, setSetting, serviceName, type BookingRecord } from '../lib/bookingStore.ts';
 
 /**
  * Booking notifications through a Telegram bot.
@@ -146,7 +146,7 @@ function formatDate(date: string): string {
 }
 
 export function bookingMessage(b: BookingRecord, kind: 'new' | 'zelle' | 'paid' | 'cancelled'): string {
-  const service = SERVICES[b.serviceId]?.names.ru ?? b.serviceId;
+  const service = serviceName(b.serviceId, 'ru');
   const title = {
     new: '🗓 <b>Новая запись</b>',
     zelle: '🟣 <b>Новая запись — оплата Zelle</b>',

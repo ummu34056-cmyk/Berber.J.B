@@ -140,7 +140,7 @@ export interface TranslationBundle {
     title: string;
     subtitle: string;
     followInstagram: string;
-    items: Omit<GalleryItem, 'src'>[];
+    items: (Omit<GalleryItem, 'src'> & { src?: string })[];
   };
   testimonials: {
     kicker: string;

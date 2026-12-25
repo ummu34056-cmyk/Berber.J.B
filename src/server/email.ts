@@ -6,7 +6,7 @@
 //                     Defaults to Resend's test sender, which can only deliver to the e-mail
 //                     address of your own Resend account.
 //   NOTIFY_EMAIL    – where the shop receives a copy of every paid booking (optional).
-import { SERVICES, type BookingRecord, type LangCode } from '../lib/bookingStore.ts';
+import { serviceName, type BookingRecord, type LangCode } from '../lib/bookingStore.ts';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const DEFAULT_FROM = '996 Barbershop <onboarding@resend.dev>';
@@ -105,7 +105,7 @@ function row(label: string, value: string): string {
 
 function clientEmailHtml(b: BookingRecord): { subject: string; html: string; text: string } {
   const t = TEXT[b.language] ?? TEXT.ru;
-  const service = escapeHtml(SERVICES[b.serviceId]?.names[b.language] ?? b.serviceId);
+  const service = escapeHtml(serviceName(b.serviceId, b.language));
   const name = escapeHtml(b.clientName);
   const html = `<!doctype html><html><body style="margin:0;background:#f5f1ea;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea;padding:24px 12px"><tr><td align="center">
@@ -130,7 +130,7 @@ ${row(t.ref, escapeHtml(b.referenceCode))}
   const text = [
     `${t.title}`,
     t.intro(b.clientName),
-    `${t.service}: ${SERVICES[b.serviceId]?.names[b.language] ?? b.serviceId}`,
+    `${t.service}: ${serviceName(b.serviceId, b.language)}`,
     `${t.date}: ${b.date}`,
     `${t.time}: ${b.time}`,
     `${t.paid}: $${b.price}`,
@@ -146,7 +146,7 @@ function shopEmail(
   clientEmail: string | null,
   kind: 'paid' | 'zelle' | 'shop' = 'paid',
 ): { subject: string; html: string; text: string } {
-  const service = SERVICES[b.serviceId]?.names.ru ?? b.serviceId;
+  const service = serviceName(b.serviceId, 'ru');
   const lines: [string, string][] = [
     ['Услуга', service],
     ['Дата', b.date],

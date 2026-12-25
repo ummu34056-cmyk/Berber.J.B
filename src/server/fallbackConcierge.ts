@@ -5,10 +5,11 @@
 import {
   getDayAvailability,
   getTodayChicagoDate,
-  SERVICE_IDS,
-  SERVICES,
+  getActiveContent,
+  listServices,
   type LangCode,
 } from '../lib/bookingStore.ts';
+import { hoursGroups } from '../lib/siteContent.ts';
 
 const PHONE = '+1 (312) 909-3646';
 const EMAIL = '996barber@gmail.com';
@@ -108,10 +109,38 @@ async function availabilityText(lang: LangCode, message: string, withHint: boole
 }
 
 function priceList(lang: LangCode): string {
-  return SERVICE_IDS.map((id) => `• **${SERVICES[id].names[lang]} — $${SERVICES[id].price}**`).join('\n');
+  return listServices()
+    .map((s) => `• **${s.names[lang]} — $${s.price}**`)
+    .join('\n');
 }
 
-const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>> = {
+const PRICES_TITLE: Record<LangCode, string> = { ky: 'Баалар:', ru: 'Цены:', en: 'Prices:', ar: 'الأسعار:' };
+
+const HOURS_TITLE: Record<LangCode, string> = {
+  ky: 'Иш убактысы:',
+  ru: 'График работы:',
+  en: 'Working hours:',
+  ar: 'ساعات العمل:',
+};
+
+const CLOSED_DATES_TITLE: Record<LangCode, string> = {
+  ky: 'Жабык күндөр',
+  ru: 'Не работаем',
+  en: 'Closed on',
+  ar: 'مغلق في',
+};
+
+/** Hours as set in the admin panel. */
+function hoursText(lang: LangCode): string {
+  const content = getActiveContent();
+  const today = getTodayChicagoDate();
+  const lines = hoursGroups(content, lang).map((g) => `• **${g.longLabel}: ${g.time}**`);
+  const upcoming = content.closedDates.filter((d) => d >= today).slice(0, 5);
+  if (upcoming.length > 0) lines.push(`• ${CLOSED_DATES_TITLE[lang]}: **${upcoming.join(', ')}**`);
+  return `${HOURS_TITLE[lang]}\n${lines.join('\n')}`;
+}
+
+const REPLIES: Record<Exclude<Intent, 'availability' | 'price' | 'hours'>, Record<LangCode, string>> = {
   greeting: {
     ky: 'Саламатсызбы! 996 Barbershop барбершопуна кош келиңиз. Баалар, иш убактысы, бош убакыт же дарек боюнча суроо бериңиз.',
     ru: 'Здравствуйте! Добро пожаловать в 996 Barbershop. Спросите о ценах, графике работы, свободном времени или адресе.',
@@ -123,22 +152,6 @@ const REPLIES: Record<Exclude<Intent, 'availability'>, Record<LangCode, string>>
     ru: 'Спасибо вам! Будем рады видеть. Если есть вопросы — пишите.',
     en: 'Thank you! We look forward to seeing you. Ask anytime.',
     ar: 'شكرًا لك! يسعدنا استقبالك. اسأل في أي وقت.',
-  },
-  price: {
-    ky: `Баалар:
-${priceList('ky')}`,
-    ru: `Цены:
-${priceList('ru')}`,
-    en: `Prices:
-${priceList('en')}`,
-    ar: `الأسعار:
-${priceList('ar')}`,
-  },
-  hours: {
-    ky: 'Иш убактысы:\n• **Дүйшөмбү – Ишемби: 10:00 – 19:00**\n• **Жекшемби: 10:00 – 17:00**',
-    ru: 'График работы:\n• **Понедельник – Суббота: 10:00 – 19:00**\n• **Воскресенье: 10:00 – 17:00**',
-    en: 'Working hours:\n• **Monday – Saturday: 10:00 – 19:00**\n• **Sunday: 10:00 – 17:00**',
-    ar: 'ساعات العمل:\n• **الإثنين – السبت: 10:00 – 19:00**\n• **الأحد: 10:00 – 17:00**',
   },
   booking: {
     ky: 'Жазылуу абдан оңой: төмөндөгү **«Жазылуу формасын ачуу»** баскычын басып, кызматты, күндү жана убакытты тандаңыз. Же WhatsApp аркылуу жазыңыз: ' + WHATSAPP,
@@ -195,7 +208,13 @@ export async function fallbackConciergeReply(
       parts.push(res.text);
       suggestedSlots = res.slots;
     } else {
-      parts.push(REPLIES[intent][lang]);
+      parts.push(
+        intent === 'price'
+          ? `${PRICES_TITLE[lang]}\n${priceList(lang)}`
+          : intent === 'hours'
+            ? hoursText(lang)
+            : REPLIES[intent][lang],
+      );
     }
   }
 

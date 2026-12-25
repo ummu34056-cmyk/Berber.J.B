@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, CreditCard, MessageCircle, Scissors, User, Phone } from 'lucide-react';
-import { SERVICE_IDS, SERVICES, type DayAvailability, type LangCode, type ServiceId } from '../lib/bookingStore';
+import { type DayAvailability, type LangCode, type ServiceId } from '../lib/bookingStore';
 import { STUDIO_INFO, type TranslationBundle } from '../i18n/translations';
 
 export interface ConfirmedBookingView {
@@ -24,9 +24,31 @@ interface ZelleInfo {
   memo: string;
 }
 
+export interface BookableService {
+  id: string;
+  price: number;
+  name: string;
+}
+
+const DAY_OFF: Record<LangCode, string> = {
+  ru: 'Выходной',
+  ky: 'Дем алыш',
+  en: 'Closed',
+  ar: 'مغلق',
+};
+
+const HOURS_PREFIX: Record<LangCode, string> = {
+  ru: 'График',
+  ky: 'График',
+  en: 'Hours',
+  ar: 'الدوام',
+};
+
 interface BookingSectionProps {
   lang: LangCode;
   t: TranslationBundle;
+  /** Services and prices set in the admin panel. */
+  services: BookableService[];
   selectedService: ServiceId;
   onSelectService: (serviceId: ServiceId) => void;
   refreshTrigger: number;
@@ -68,10 +90,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   lang,
   t,
   selectedService,
+  services,
   onSelectService,
   refreshTrigger,
   preselectedSlot,
 }) => {
+  const currentService = services.find((x) => x.id === selectedService) ?? services[0];
+  useEffect(() => {
+    if (services.length > 0 && !services.some((x) => x.id === selectedService)) onSelectService(services[0].id);
+  }, [services, selectedService, onSelectService]);
+
   const upcomingDates = useMemo(
     () => Array.from({ length: 7 }, (_, i) => getChicagoDateOffset(i)),
     [],
@@ -217,7 +245,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          serviceId: selectedService,
+          serviceId: currentService?.id ?? selectedService,
           date: selectedDate,
           time: selectedTime,
           clientName: clientName.trim(),
@@ -407,14 +435,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   {t.booking.stepService}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {SERVICE_IDS.map((svcId) => {
-                    const svc = SERVICES[svcId];
-                    const active = selectedService === svcId;
+                  {services.map((svc) => {
+                    const active = currentService?.id === svc.id;
                     return (
                       <button
-                        key={svcId}
+                        key={svc.id}
                         type="button"
-                        onClick={() => onSelectService(svcId)}
+                        onClick={() => onSelectService(svc.id)}
                         aria-pressed={active}
                         className={`text-left px-4 py-3 rounded-lg border transition-colors duration-150 cursor-pointer flex items-center justify-between gap-4 ${
                           active
@@ -423,7 +450,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         }`}
                       >
                         <span className="text-sm sm:text-base font-semibold text-[#FCE7A2]">
-                          {svc.names[lang]}
+                          {svc.name}
                         </span>
                         <span className="font-display text-xl font-bold text-[#FCE7A2] font-mono tabular-nums shrink-0">
                           ${svc.price}
@@ -499,7 +526,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </h3>
                   {availability && (
                     <span className="text-xs font-mono text-[#B69347] tabular-nums">
-                      {availability.isSunday ? t.booking.sundayNote : t.booking.weekdayNote}
+                      {availability.hoursLabel ? `${HOURS_PREFIX[lang]}: ${availability.hoursLabel}` : DAY_OFF[lang]}
                     </span>
                   )}
                 </div>
@@ -616,9 +643,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               <div className={`pt-2 flex flex-col ${paymentsMode !== 'off' && zelleEnabled ? '' : 'sm:flex-row sm:items-center'} justify-between gap-4 border-t border-[#D4AF37]/15`}>
                 <div className="text-sm text-[#E8C56E]/80 font-mono tabular-nums">
-                  {SERVICES[selectedService].names[lang]} ·{' '}
+                  {currentService?.name} ·{' '}
                   <span className="text-[#FCE7A2] font-semibold">
-                    <bdi>${SERVICES[selectedService].price}</bdi>
+                    <bdi>${currentService?.price}</bdi>
                   </span>
                   {selectedTime ? (
                     <>
@@ -649,7 +676,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <span className="font-bold text-[#C9A6FF]" aria-hidden="true">Z</span>
                         {submitting && submitMode === 'zelle'
                           ? t.booking.submittingBtn
-                          : `${t.booking.zelleBtn} · $${SERVICES[selectedService].price}`}
+                          : `${t.booking.zelleBtn} · $${currentService?.price}`}
                       </button>
                     )}
                     {paymentsMode !== 'off' && (
@@ -662,7 +689,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <CreditCard className="w-4 h-4" />
                         {submitting && submitMode === 'card'
                           ? t.booking.redirectingToPayment
-                          : `${t.booking.payBtn} · $${SERVICES[selectedService].price}`}
+                          : `${t.booking.payBtn} · $${currentService?.price}`}
                       </button>
                     )}
                   </div>

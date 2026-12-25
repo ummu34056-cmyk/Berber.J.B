@@ -21,9 +21,14 @@ import {
   getTodayChicagoDate,
   LangCode,
   ServiceId,
-  SERVICE_IDS,
-  SERVICES,
+  getActiveContent,
+  getService,
+  isBookableService,
+  listServices,
+  serviceName,
 } from '../lib/bookingStore.ts';
+import { hoursGroups } from '../lib/siteContent.ts';
+import { contentMiddleware, registerContentRoutes } from './content.ts';
 import { fallbackConciergeReply } from './fallbackConcierge.ts';
 import { isEmailEnabled, sendNewBookingEmail, sendPaidBookingEmails, sendZelleBookingEmail } from './email.ts';
 import { isZelleEnabled, zelleInstructions } from './zelle.ts';
@@ -78,7 +83,7 @@ const getAvailabilityDeclaration: FunctionDeclaration = {
   },
 };
 
-const bookAppointmentDeclaration: FunctionDeclaration = {
+const bookAppointmentDeclaration = (): FunctionDeclaration => ({
   name: 'book_appointment',
   description:
     'Book a confirmed appointment at 996 Barbershop once the client has explicitly chosen a service, date, time, full name, and phone number.',
@@ -87,7 +92,7 @@ const bookAppointmentDeclaration: FunctionDeclaration = {
     properties: {
       serviceId: {
         type: Type.STRING,
-        description: `Service id, one of: ${SERVICE_IDS.map((id) => `"${id}" (${SERVICES[id].names.en}, $${SERVICES[id].price})`).join(', ')}.`,
+        description: `Service id, one of: ${listServices().map((s) => `"${s.id}" (${s.names.en}, $${s.price})`).join(', ')}.`,
       },
       date: {
         type: Type.STRING,
@@ -108,7 +113,7 @@ const bookAppointmentDeclaration: FunctionDeclaration = {
     },
     required: ['serviceId', 'date', 'time', 'clientName', 'clientPhone'],
   },
-};
+});
 
 async function buildSystemInstruction(uiLanguage: LangCode): Promise<string> {
   const todayChicago = getTodayChicagoDate();
@@ -132,10 +137,9 @@ STUDIO FACTS (ABSOLUTE TRUTH — NEVER CONTRADICT):
 - E-mail: 996barber@gmail.com
 - Master Barber: ONLY ONE master barber works at this studio (do not invent a name for him; 10+ years of experience, 5,000+ regular clients, bespoke scissor work, precision fades, individualized care for men).
 - Services & Prices:
-${SERVICE_IDS.map((id, i) => `  ${i + 1}. ${SERVICES[id].names.en} (${SERVICES[id].names.ky} / ${SERVICES[id].names.ru}): $${SERVICES[id].price} [serviceId: ${id}]`).join('\n')}
+${listServices().map((s, i) => `  ${i + 1}. ${s.names.en} (${s.names.ky} / ${s.names.ru}): $${s.price} [serviceId: ${s.id}]`).join('\n')}
 - Working Hours:
-  - Monday – Saturday: 10:00 – 19:00
-  - Sunday: 10:00 – 17:00
+${hoursGroups(getActiveContent(), 'en').map((g) => `  - ${g.longLabel}: ${g.time}`).join('\n')}${getActiveContent().closedDates.length > 0 ? `\n  - Closed on these dates: ${getActiveContent().closedDates.join(', ')}` : ''}
 - Today's date (Chicago time zone): ${todayChicago} (${todayAvail.hoursLabel})
   - Live open slots TODAY (${todayChicago}): ${todayOpen.length > 0 ? todayOpen.join(', ') : 'None left today'}
 - Tomorrow's date (Chicago time zone): ${tomorrowChicago} (${tomorrowAvail.hoursLabel})
@@ -243,7 +247,7 @@ function getOrigin(req: Request): string {
 }
 
 function bookingView(record: BookingRecord, lang: LangCode) {
-  return { ...record, serviceName: SERVICES[record.serviceId]?.names[lang] ?? record.serviceId };
+  return { ...record, serviceName: serviceName(record.serviceId, lang) };
 }
 
 /** Find the booking a Checkout session was created for. */
@@ -257,14 +261,14 @@ async function bookingForSession(sessionId: string) {
 /** Rebuild a booking from the session metadata (used when the slot hold has expired). */
 function bookingFromSession(session: CheckoutSession): BookingRecord | null {
   const m = session.metadata ?? {};
-  if (!m.bookingId || !m.date || !m.time || !(SERVICE_IDS as readonly string[]).includes(m.serviceId)) {
+  if (!m.bookingId || !m.date || !m.time || !m.serviceId || !getService(m.serviceId)) {
     return null;
   }
   return {
     id: m.bookingId,
     referenceCode: m.referenceCode || '',
     serviceId: m.serviceId as ServiceId,
-    price: Number(m.price) || SERVICES[m.serviceId as ServiceId].price,
+    price: Number(m.price) || getService(m.serviceId)?.price || 0,
     date: m.date,
     time: m.time,
     clientName: m.clientName || '',
@@ -278,7 +282,9 @@ function bookingFromSession(session: CheckoutSession): BookingRecord | null {
 
 export function createApp(): Express {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  // 2 MB: photos uploaded from the admin panel (resized in the browser first).
+  app.use(express.json({ limit: '2mb' }));
+  app.use('/api', contentMiddleware);
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
@@ -295,6 +301,7 @@ export function createApp(): Express {
     });
   });
 
+  registerContentRoutes(app);
   registerAdminRoutes(app);
 
   // Live availability endpoint
@@ -362,7 +369,7 @@ export function createApp(): Express {
       try {
         const session = await createCheckoutSession(
           booking,
-          SERVICES[booking.serviceId].names[lang],
+          serviceName(booking.serviceId, lang),
           getOrigin(req),
         );
         await attachPaymentSession(booking, session.id);
@@ -507,7 +514,7 @@ export function createApp(): Express {
         {
           functionDeclarations: [
             getAvailabilityDeclaration,
-            bookAppointmentDeclaration,
+            bookAppointmentDeclaration(),
           ],
         },
       ];
@@ -584,9 +591,9 @@ export function createApp(): Express {
                   clientName?: string;
                   clientPhone?: string;
                 };
-                const svc: ServiceId = (SERVICE_IDS as readonly string[]).includes(args.serviceId ?? '')
+                const svc: ServiceId = isBookableService(args.serviceId ?? '')
                   ? (args.serviceId as ServiceId)
-                  : 'haircut';
+                  : (listServices()[0]?.id ?? '');
                 const booked = await createBooking({
                   serviceId: svc,
                   date: args.date || getTodayChicagoDate(),
@@ -602,7 +609,7 @@ export function createApp(): Express {
                   ]);
                   attemptBooking = {
                     ...booked.booking,
-                    serviceName: SERVICES[booked.booking.serviceId].names[lang],
+                    serviceName: serviceName(booked.booking.serviceId, lang),
                   };
                 }
                 toolResponseParts.push({

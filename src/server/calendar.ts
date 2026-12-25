@@ -1,5 +1,5 @@
 import type { BookingRecord } from '../lib/bookingStore.ts';
-import { SERVICES } from '../lib/bookingStore.ts';
+import { serviceName } from '../lib/bookingStore.ts';
 
 /**
  * iCalendar (.ics) feed of bookings, for subscribing from the barber's phone
@@ -95,7 +95,7 @@ export function buildCalendar(bookings: BookingRecord[], siteUrl: string): strin
     // Unpaid card checkouts only hold the slot for a few minutes.
     if (b.paymentStatus === 'pending') continue;
     const blocked = b.kind === 'blocked';
-    const service = SERVICES[b.serviceId]?.names.ru ?? b.serviceId;
+    const service = serviceName(b.serviceId, 'ru');
     const summary = blocked ? 'Закрыто' : `${b.clientName} — ${service}`;
     const description = blocked
       ? 'Время закрыто в админ-панели'

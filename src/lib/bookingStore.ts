@@ -1,17 +1,18 @@
-export const SERVICE_IDS = [
-  'haircut',
-  'skinFade',
-  'haircutBeard',
-  'haircutWashStyling',
-  'beard',
-  'beardShave',
-  'lineUp',
-  'shampooStyling',
-  'wax',
-  'faceCleaning',
-] as const;
+import {
+  DEFAULT_CONTENT,
+  DEFAULT_SERVICES,
+  hoursLabelFor,
+  normalizeContent,
+  pickText,
+  slotsFor,
+  visibleServices,
+  type SiteContent,
+} from './siteContent';
 
-export type ServiceId = (typeof SERVICE_IDS)[number];
+/** Built-in service ids (the admin can add more). */
+export const SERVICE_IDS = DEFAULT_SERVICES.map((s) => s.id);
+
+export type ServiceId = string;
 export type LangCode = 'ky' | 'ru' | 'en' | 'ar';
 
 export interface ServiceDef {
@@ -58,31 +59,47 @@ export interface DayAvailability {
   slots: SlotAvailability[];
 }
 
-export const SERVICES: Record<ServiceId, ServiceDef> = {
-  haircut: { id: 'haircut', price: 35, names: { ky: 'Эркектер чач кыркуу', ru: 'Мужская стрижка', en: 'Haircut (men)', ar: 'قصّة شعر رجالية' } },
-  skinFade: { id: 'skinFade', price: 40, names: { ky: 'Скин фейд', ru: 'Скин фейд', en: 'Skin Fade', ar: 'سكين فيد' } },
-  haircutBeard: { id: 'haircutBeard', price: 50, names: { ky: 'Чач кыркуу + сакал', ru: 'Стрижка + борода', en: 'Haircut + beard', ar: 'قصّة + لحية' } },
-  haircutWashStyling: { id: 'haircutWashStyling', price: 40, names: { ky: 'Чач кыркуу + жуу + укладка', ru: 'Стрижка + мытьё + укладка', en: 'Haircut + wash + styling', ar: 'قصّة + غسيل + تصفيف' } },
-  beard: { id: 'beard', price: 20, names: { ky: 'Сакал', ru: 'Борода', en: 'Beard', ar: 'اللحية' } },
-  beardShave: { id: 'beardShave', price: 25, names: { ky: 'Сакал алуу', ru: 'Бритьё бороды', en: 'Beard shaving', ar: 'حلاقة اللحية' } },
-  lineUp: { id: 'lineUp', price: 10, names: { ky: 'Контур (лайн ап)', ru: 'Окантовка (лайн ап)', en: 'Line up', ar: 'تحديد الخط (لاين أب)' } },
-  shampooStyling: { id: 'shampooStyling', price: 10, names: { ky: 'Баш жуу жана укладка', ru: 'Мытьё головы и укладка', en: 'Shampoo & styling', ar: 'غسيل الشعر والتصفيف' } },
-  wax: { id: 'wax', price: 10, names: { ky: 'Воск', ru: 'Воск', en: 'Wax', ar: 'الشمع' } },
-  faceCleaning: { id: 'faceCleaning', price: 25, names: { ky: 'Бетти тазалоо', ru: 'Чистка лица', en: 'Face cleaning', ar: 'تنظيف البشرة' } },
-};
+// ---------------------------------------------------------------------------
+// Site content (services, prices, hours) edited in the admin panel.
+// The server loads it before each API request (see server/content.ts);
+// the functions below read the copy loaded last.
+// ---------------------------------------------------------------------------
 
-function buildHalfHourSlots(startHour: number, endHour: number): string[] {
-  const list: string[] = [];
-  for (let h = startHour; h < endHour; h += 1) {
-    const hh = String(h).padStart(2, '0');
-    list.push(`${hh}:00`, `${hh}:30`);
-  }
-  return list;
+let activeContent: SiteContent = DEFAULT_CONTENT;
+
+export function setActiveContent(content: SiteContent): void {
+  activeContent = content;
 }
 
-// Mon–Sat 10:00–19:00, Sun 10:00–17:00 (last start 30 minutes before closing).
-const MON_SAT_SLOTS = buildHalfHourSlots(10, 19);
-const SUNDAY_SLOTS = buildHalfHourSlots(10, 17);
+export function getActiveContent(): SiteContent {
+  return activeContent;
+}
+
+function toServiceDef(s: { id: string; price: number; names: Partial<Record<LangCode, string>> }): ServiceDef {
+  const names = {} as Record<LangCode, string>;
+  for (const lang of ['ky', 'ru', 'en', 'ar'] as LangCode[]) names[lang] = pickText(s.names, lang);
+  return { id: s.id, price: s.price, names };
+}
+
+/** A service by id (hidden ones too, so old bookings keep their names). */
+export function getService(id: string): ServiceDef | undefined {
+  const s = activeContent.services.find((x) => x.id === id) ?? DEFAULT_SERVICES.find((x) => x.id === id);
+  return s ? toServiceDef(s) : undefined;
+}
+
+/** Services clients can book now. */
+export function listServices(): ServiceDef[] {
+  return visibleServices(activeContent).map(toServiceDef);
+}
+
+export function isBookableService(id: string): boolean {
+  return visibleServices(activeContent).some((s) => s.id === id);
+}
+
+/** Name of a service in a language (the id when it no longer exists). */
+export function serviceName(id: string, lang: LangCode): string {
+  return getService(id)?.names[lang] || id;
+}
 
 function getChicagoTodayStr(): string {
   const now = new Date();
@@ -178,6 +195,9 @@ interface BookingStorage {
   nextSequence(): Promise<number>;
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string): Promise<void>;
+  getMedia(id: string): Promise<string | null>;
+  setMedia(id: string, value: string): Promise<void>;
+  deleteMedia(ids: string[]): Promise<void>;
 }
 
 function slotKey(date: string, time: string): string {
@@ -282,6 +302,15 @@ function createRedisStorage(config: { url: string; token: string }): BookingStor
     async setSetting(key, value) {
       await command<string>(['SET', `${KEY_PREFIX}:setting:${key}`, value]);
     },
+    async getMedia(id) {
+      return command<string | null>(['GET', `${KEY_PREFIX}:media:${id}`]);
+    },
+    async setMedia(id, value) {
+      await command<string>(['SET', `${KEY_PREFIX}:media:${id}`, value]);
+    },
+    async deleteMedia(ids) {
+      if (ids.length > 0) await command<number>(['DEL', ...ids.map((id) => `${KEY_PREFIX}:media:${id}`)]);
+    },
   };
 }
 
@@ -297,6 +326,7 @@ function createMemoryStorage(): BookingStorage {
   const onceFlags = new Set<string>();
   const counters = new Map<string, { value: number; expiresAt: number }>();
   const settings = new Map<string, string>();
+  const media = new Map<string, string>();
   const live = (key: string) => {
     const entry = slots.get(key);
     if (entry && entry.expiresAt <= Date.now()) {
@@ -354,6 +384,15 @@ function createMemoryStorage(): BookingStorage {
     },
     async setSetting(key, value) {
       settings.set(key, value);
+    },
+    async getMedia(id) {
+      return media.get(id) ?? null;
+    },
+    async setMedia(id, value) {
+      media.set(id, value);
+    },
+    async deleteMedia(ids) {
+      for (const id of ids) media.delete(id);
     },
   };
 }
@@ -443,7 +482,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
 }> {
   const { serviceId, date, time, clientName, clientPhone, language = 'ky', holdForPayment = false, payByZelle = false } = input;
 
-  if (!SERVICES[serviceId]) {
+  if (!isBookableService(serviceId)) {
     return { ok: false, errorCode: 'INVALID_INPUT', message: 'Invalid service selected.' };
   }
   if (!isValidDateStr(date)) {
@@ -467,7 +506,7 @@ export async function createBooking(input: CreateBookingInput): Promise<{
     id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     referenceCode: `996-${numericSuffix}`,
     serviceId,
-    price: SERVICES[serviceId].price,
+    price: getService(serviceId)?.price ?? 0,
     date,
     time,
     clientName: trimmedName,
@@ -528,7 +567,7 @@ export function getTodayChicagoDate(): string {
   return getChicagoTodayStr();
 }
 
-/** Working hours and half-hour slots of a date. */
+/** Working hours and half-hour slots of a date (from the hours set in the admin panel). */
 export function getSchedule(date: string): {
   dayOfWeek: number;
   isSunday: boolean;
@@ -536,12 +575,11 @@ export function getSchedule(date: string): {
   hoursLabel: string;
 } {
   const dayOfWeek = new Date(`${date}T12:00:00Z`).getUTCDay();
-  const isSunday = dayOfWeek === 0;
   return {
     dayOfWeek,
-    isSunday,
-    slots: isSunday ? SUNDAY_SLOTS : MON_SAT_SLOTS,
-    hoursLabel: isSunday ? '10:00–17:00' : '10:00–19:00',
+    isSunday: dayOfWeek === 0,
+    slots: slotsFor(activeContent, date),
+    hoursLabel: hoursLabelFor(activeContent, date),
   };
 }
 
@@ -561,6 +599,8 @@ export interface AdminDay {
   bookings: BookingRecord[];
 }
 
+const ALL_DAY_TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+
 /** All bookings (and closed times) for `days` days starting at `from`. */
 export async function listBookings(from: string, days: number): Promise<AdminDay[]> {
   const result: AdminDay[] = [];
@@ -569,13 +609,16 @@ export async function listBookings(from: string, days: number): Promise<AdminDay
     const date = addDays(from, i);
     const schedule = getSchedule(date);
     result.push({ date, dayOfWeek: schedule.dayOfWeek, hoursLabel: schedule.hoursLabel, slots: schedule.slots, bookings: [] });
-    for (const time of schedule.slots) keys.push({ date, time });
+    // Every half hour of the day, so bookings stay visible after the hours change.
+    for (const time of ALL_DAY_TIMES) keys.push({ date, time });
   }
   const records = await getStorage().getSlots(keys);
   records.forEach((record, i) => {
     if (!record) return;
     const day = result.find((d) => d.date === keys[i].date);
-    day?.bookings.push(record);
+    if (!day) return;
+    day.bookings.push(record);
+    if (!day.slots.includes(record.time)) day.slots = [...day.slots, record.time].sort();
   });
   return result;
 }
@@ -595,7 +638,7 @@ export async function adminCreateBooking(input: {
 }): Promise<{ ok: true; booking: BookingRecord } | { ok: false; errorCode: 'INVALID_INPUT' | 'SLOT_UNAVAILABLE' }> {
   const { date, time, blocked = false } = input;
   if (!isScheduledSlot(date, time)) return { ok: false, errorCode: 'INVALID_INPUT' };
-  const serviceId = input.serviceId && SERVICES[input.serviceId] ? input.serviceId : null;
+  const serviceId = input.serviceId && getService(input.serviceId) ? input.serviceId : null;
   const clientName = (input.clientName || '').trim().slice(0, 80);
   const clientPhone = (input.clientPhone || '').trim().slice(0, 40);
   if (!blocked && (!serviceId || clientName.length < 2)) return { ok: false, errorCode: 'INVALID_INPUT' };
@@ -604,8 +647,8 @@ export async function adminCreateBooking(input: {
   const record: BookingRecord = {
     id: `${blocked ? 'bl' : 'bk'}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     referenceCode: blocked ? '' : `996-${1050 + (await store.nextSequence())}`,
-    serviceId: serviceId ?? 'haircut',
-    price: blocked || !serviceId ? 0 : SERVICES[serviceId].price,
+    serviceId: serviceId ?? '',
+    price: blocked || !serviceId ? 0 : (getService(serviceId)?.price ?? 0),
     date,
     time,
     clientName: blocked ? '' : clientName,
@@ -653,4 +696,37 @@ export function getSetting(key: string): Promise<string | null> {
 
 export function setSetting(key: string, value: string): Promise<void> {
   return getStorage().setSetting(key, value);
+}
+
+// ---------------------------------------------------------------------------
+// Site content and uploaded photos
+// ---------------------------------------------------------------------------
+
+const CONTENT_KEY = 'site-content';
+
+export async function loadSiteContent(): Promise<SiteContent> {
+  const raw = await getStorage().getSetting(CONTENT_KEY);
+  if (!raw) return DEFAULT_CONTENT;
+  try {
+    return normalizeContent(JSON.parse(raw));
+  } catch {
+    return DEFAULT_CONTENT;
+  }
+}
+
+export async function saveSiteContent(content: SiteContent): Promise<void> {
+  await getStorage().setSetting(CONTENT_KEY, JSON.stringify(content));
+}
+
+/** Stored as "<mime type>;<base64>". */
+export function getMedia(id: string): Promise<string | null> {
+  return getStorage().getMedia(id);
+}
+
+export function setMedia(id: string, value: string): Promise<void> {
+  return getStorage().setMedia(id, value);
+}
+
+export function deleteMedia(ids: string[]): Promise<void> {
+  return getStorage().deleteMedia(ids);
 }
