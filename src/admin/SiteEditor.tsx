@@ -87,7 +87,7 @@ function move<T>(list: T[], index: number, delta: number): T[] {
   return next;
 }
 
-/** Resize a photo in the browser so uploads stay small (max 1400 px, under ~850 KB). */
+/** Resize a photo in the browser so uploads stay small (max 1400 px, under ~600 KB). */
 async function resizePhoto(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file).catch(async () => {
     const url = URL.createObjectURL(file);
@@ -115,7 +115,7 @@ async function resizePhoto(file: File): Promise<string> {
     canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     let data = canvas.toDataURL('image/webp', quality);
     if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', quality);
-    if (data.length * 0.75 < 850 * 1024) return data;
+    if (data.length * 0.75 < 600 * 1024) return data;
   }
   throw new Error('TOO_LARGE');
 }
