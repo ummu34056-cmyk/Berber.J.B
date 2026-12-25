@@ -23,7 +23,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { GoogleMapEmbed } from './components/GoogleMapEmbed';
 
 const HERO_IMAGE = '/src/assets/images/hero_barbershop_chicago_1796473508438.jpg';
-const MASTER_IMAGE = '/src/assets/images/master_jbaatyr_portrait_1796473509339.jpg';
+const MASTER_IMAGE = '/master.webp';
 
 const GALLERY_IMAGES: Record<string, string> = Object.fromEntries(
   Array.from({ length: 9 }, (_, i) => [`work-${i + 1}`, `/gallery/work-${i + 1}.webp`]),
@@ -579,7 +579,7 @@ export default function App() {
                     <ResilientImage
                       src={MASTER_IMAGE}
                       alt="Master barber at 996 Barbershop, Schaumburg"
-                      className="w-full h-full lg:h-full object-cover object-top"
+                      className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
                       fallbackTitle="996 BARBERSHOP"
                     />
                     <div
