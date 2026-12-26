@@ -4,8 +4,8 @@
  * Shared by the server (validation, slots, chatbot) and the browser (display).
  */
 
-export type Lang = 'ky' | 'ru' | 'en' | 'ar';
-export const LANGS: Lang[] = ['ru', 'ky', 'en', 'ar'];
+export type Lang = 'ky' | 'ru' | 'en';
+export const LANGS: Lang[] = ['ru', 'ky', 'en'];
 
 /** Text in several languages; Russian is the one always filled in. */
 export type LocalText = Partial<Record<Lang, string>>;
@@ -45,23 +45,23 @@ export interface SiteContent {
   updatedAt?: string;
 }
 
-const L = (ky: string, ru: string, en: string, ar: string): LocalText => ({ ky, ru, en, ar });
+const L = (ky: string, ru: string, en: string): LocalText => ({ ky, ru, en });
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
-  { id: 'haircut', price: 35, names: L('Эркектер чач кыркуу', 'Мужская стрижка', 'Haircut (men)', 'قصّة شعر رجالية') },
-  { id: 'skinFade', price: 40, names: L('Скин фейд', 'Скин фейд', 'Skin Fade', 'سكين فيد') },
-  { id: 'haircutBeard', price: 50, names: L('Чач кыркуу + сакал', 'Стрижка + борода', 'Haircut + beard', 'قصّة + لحية') },
+  { id: 'haircut', price: 35, names: L('Эркектер чач кыркуу', 'Мужская стрижка', 'Haircut (men)') },
+  { id: 'skinFade', price: 40, names: L('Скин фейд', 'Скин фейд', 'Skin Fade') },
+  { id: 'haircutBeard', price: 50, names: L('Чач кыркуу + сакал', 'Стрижка + борода', 'Haircut + beard') },
   {
     id: 'haircutWashStyling',
     price: 40,
-    names: L('Чач кыркуу + жуу + укладка', 'Стрижка + мытьё + укладка', 'Haircut + wash + styling', 'قصّة + غسيل + تصفيف'),
+    names: L('Чач кыркуу + жуу + укладка', 'Стрижка + мытьё + укладка', 'Haircut + wash + styling'),
   },
-  { id: 'beard', price: 20, names: L('Сакал', 'Борода', 'Beard', 'اللحية') },
-  { id: 'beardShave', price: 25, names: L('Сакал алуу', 'Бритьё бороды', 'Beard shaving', 'حلاقة اللحية') },
-  { id: 'lineUp', price: 10, names: L('Контур (лайн ап)', 'Окантовка (лайн ап)', 'Line up', 'تحديد الخط (لاين أب)') },
-  { id: 'shampooStyling', price: 10, names: L('Баш жуу жана укладка', 'Мытьё головы и укладка', 'Shampoo & styling', 'غسيل الشعر والتصفيف') },
-  { id: 'wax', price: 10, names: L('Воск', 'Воск', 'Wax', 'الشمع') },
-  { id: 'faceCleaning', price: 25, names: L('Бетти тазалоо', 'Чистка лица', 'Face cleaning', 'تنظيف البشرة') },
+  { id: 'beard', price: 20, names: L('Сакал', 'Борода', 'Beard') },
+  { id: 'beardShave', price: 25, names: L('Сакал алуу', 'Бритьё бороды', 'Beard shaving') },
+  { id: 'lineUp', price: 10, names: L('Контур (лайн ап)', 'Окантовка (лайн ап)', 'Line up') },
+  { id: 'shampooStyling', price: 10, names: L('Баш жуу жана укладка', 'Мытьё головы и укладка', 'Shampoo & styling') },
+  { id: 'wax', price: 10, names: L('Воск', 'Воск', 'Wax') },
+  { id: 'faceCleaning', price: 25, names: L('Бетти тазалоо', 'Чистка лица', 'Face cleaning') },
 ];
 
 const WEEKDAY: DayHours = { closed: false, open: '10:00', close: '19:00' };
@@ -83,7 +83,7 @@ export const DEFAULT_CONTENT: SiteContent = {
 /** The text in `lang`, else Russian, else English, else any. */
 export function pickText(text: LocalText | undefined, lang: Lang): string {
   if (!text) return '';
-  return (text[lang] || text.ru || text.en || text.ky || text.ar || '').trim();
+  return (text[lang] || text.ru || text.en || text.ky || '').trim();
 }
 
 export function toMinutes(time: string): number {
@@ -138,11 +138,6 @@ const DAY_NAMES: Record<Lang, { short: string[]; long: string[]; closed: string 
     short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     long: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     closed: 'Closed',
-  },
-  ar: {
-    short: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
-    long: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
-    closed: 'مغلق',
   },
 };
 

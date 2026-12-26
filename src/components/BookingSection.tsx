@@ -34,14 +34,12 @@ const DAY_OFF: Record<LangCode, string> = {
   ru: 'Выходной',
   ky: 'Дем алыш',
   en: 'Closed',
-  ar: 'مغلق',
 };
 
 const HOURS_PREFIX: Record<LangCode, string> = {
   ru: 'График',
   ky: 'График',
   en: 'Hours',
-  ar: 'الدوام',
 };
 
 interface BookingSectionProps {
@@ -74,7 +72,7 @@ function formatDayShort(dateStr: string, lang: LangCode, t: TranslationBundle, i
   month: string;
 } {
   const d = new Date(`${dateStr}T12:00:00Z`);
-  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : lang === 'ar' ? 'ar-u-nu-latn' : 'en-US';
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
   const weekday =
     idx === 0
       ? t.booking.todayTag

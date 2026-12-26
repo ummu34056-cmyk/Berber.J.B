@@ -15,7 +15,7 @@ export const GoogleMapEmbed: React.FC<GoogleMapEmbedProps> = ({
   openMapsLabel,
 }) => {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() || '';
-  const mapLang = lang === 'ru' ? 'ru' : lang === 'ar' ? 'ar' : 'en';
+  const mapLang = lang === 'ru' ? 'ru' : 'en';
 
   const embedSrc = apiKey
     ? `https://www.google.com/maps/embed/v1/place?${new URLSearchParams({

@@ -43,7 +43,7 @@ function getChicagoDateOffset(daysOffset: number): string {
 
 function formatShortHeroDate(dateStr: string, lang: LangCode): string {
   const d = new Date(`${dateStr}T12:00:00Z`);
-  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : lang === 'ar' ? 'ar-u-nu-latn' : 'en-US';
+  const locale = lang === 'ky' ? 'ky-KG' : lang === 'ru' ? 'ru-RU' : 'en-US';
   const dayMonth = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
@@ -92,7 +92,6 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
 
   useEffect(() => {
@@ -179,9 +178,7 @@ export default function App() {
       ? 'Саламатсызбы! 996 Barbershop барбершопуна жазылгым келет.'
       : lang === 'ru'
         ? 'Здравствуйте! Хочу записаться в 996 Barbershop.'
-        : lang === 'ar'
-          ? 'مرحبًا! أريد حجز موعد في 996 Barbershop.'
-          : 'Hello! I would like to book an appointment at 996 Barbershop.',
+        : 'Hello! I would like to book an appointment at 996 Barbershop.',
   )}`;
 
   const heroDateFormatted = formatShortHeroDate(heroSlotsState.date, lang);
@@ -958,7 +955,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-white/10 text-xs text-[#A59A8A] hover:text-[#DFB456] hover:border-[#DFB456]/50 transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
-                {lang === 'en' ? 'Admin' : lang === 'ar' ? 'الإدارة' : 'Админ'}
+                {lang === 'en' ? 'Admin' : 'Админ'}
               </a>
             </div>
           </div>

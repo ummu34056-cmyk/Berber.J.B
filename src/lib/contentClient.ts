@@ -109,7 +109,6 @@ const OPEN_LABELS: Record<Lang, { open: (c: string) => string; closed: (o: strin
   ru: { open: (c) => `Открыто · до ${c}`, closed: (o) => `Сейчас закрыто · откроемся в ${o}`, dayOff: 'Сегодня выходной' },
   ky: { open: (c) => `Ачык · ${c} чейин`, closed: (o) => `Азыр жабык · ${o} ачылат`, dayOff: 'Бүгүн дем алыш' },
   en: { open: (c) => `Open now · until ${c}`, closed: (o) => `Closed now · opens at ${o}`, dayOff: 'Closed today' },
-  ar: { open: (c) => `مفتوح الآن · حتى ${c}`, closed: (o) => `مغلق الآن · نفتح الساعة ${o}`, dayOff: 'مغلق اليوم' },
 };
 
 /** Open / closed right now in Schaumburg, from the hours set in the admin panel. */

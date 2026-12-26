@@ -36,7 +36,6 @@ const SECTIONS: { id: Section; label: string; icon: ReactNode }[] = [
 const OTHER_LANGS: { id: Lang; label: string }[] = [
   { id: 'ky', label: 'Кыргызча' },
   { id: 'en', label: 'English' },
-  { id: 'ar', label: 'العربية' },
 ];
 
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -73,7 +72,6 @@ function builtinGallery(): GalleryEntry[] {
       ru: item[key],
       ky: TRANSLATIONS.ky.gallery.items[index]?.[key],
       en: TRANSLATIONS.en.gallery.items[index]?.[key],
-      ar: TRANSLATIONS.ar.gallery.items[index]?.[key],
     });
     return { id: item.id, src: BUILTIN_GALLERY[item.id] ?? '', title: text('title'), caption: text('caption'), category: text('category') };
   });
@@ -310,7 +308,6 @@ function LocalTextInput({
       onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }),
       placeholder: ph,
       maxLength,
-      dir: lang === 'ar' ? ('rtl' as const) : undefined,
       className: field,
     };
     return multiline ? <textarea rows={4} {...props} /> : <input type="text" {...props} />;
@@ -325,7 +322,7 @@ function LocalTextInput({
         className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#DFB456]/90 hover:text-[#DFB456] cursor-pointer"
       >
         <Languages className="w-3.5 h-3.5" />
-        {open ? 'Скрыть переводы' : `Переводы (${filled}/3)`}
+        {open ? 'Скрыть переводы' : `Переводы (${filled}/2)`}
       </button>
       {open && (
         <div className="mt-2 space-y-2 border-l-2 border-[#DFB456]/30 pl-3">

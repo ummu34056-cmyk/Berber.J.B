@@ -13,7 +13,7 @@ import {
 export const SERVICE_IDS = DEFAULT_SERVICES.map((s) => s.id);
 
 export type ServiceId = string;
-export type LangCode = 'ky' | 'ru' | 'en' | 'ar';
+export type LangCode = 'ky' | 'ru' | 'en';
 
 export interface ServiceDef {
   id: ServiceId;
@@ -77,7 +77,7 @@ export function getActiveContent(): SiteContent {
 
 function toServiceDef(s: { id: string; price: number; names: Partial<Record<LangCode, string>> }): ServiceDef {
   const names = {} as Record<LangCode, string>;
-  for (const lang of ['ky', 'ru', 'en', 'ar'] as LangCode[]) names[lang] = pickText(s.names, lang);
+  for (const lang of ['ky', 'ru', 'en'] as LangCode[]) names[lang] = pickText(s.names, lang);
   return { id: s.id, price: s.price, names };
 }
 
